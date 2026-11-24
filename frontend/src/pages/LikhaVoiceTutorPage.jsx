@@ -22,6 +22,14 @@ import { normalizeTutorMarkdown } from "../utils/markdownCleanup";
 
 const HINDI_SCRIPT_PATTERN = /[\u0900-\u097F]/;
 
+// Some older knowledge-base questions include internal textbook reference
+// blocks. They are not part of the question shown or sent to Likha.
+function cleanSuggestedQuestion(question) {
+  return typeof question === "string"
+    ? question.replace(/```[ \t]*extract-ref\b[\s\S]*?(?:```|$)/gi, "").trim()
+    : "";
+}
+
 const SOURCE_LABELS = {
   DOUBT_KB: "Knowledge-base answer",
   TEXTBOOK_EXCERPT: "Textbook-grounded answer",
@@ -93,7 +101,11 @@ function LikhaVoiceTutorPage({ user }) {
       if (!grade || !mode) return;
       try {
         const result = await getDoubtSuggestions({ grade, mode, subject, chapter, limit: 6 });
-        setSuggestions(Array.isArray(result?.doubt_suggestions) ? result.doubt_suggestions : []);
+        setSuggestions(Array.isArray(result?.doubt_suggestions)
+          ? result.doubt_suggestions
+            .map((suggestion) => ({ ...suggestion, question: cleanSuggestedQuestion(suggestion?.question) }))
+            .filter((suggestion) => suggestion.question)
+          : []);
       } catch {
         setSuggestions([]);
       }

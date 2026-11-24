@@ -80,6 +80,34 @@ describe("LikhaVoiceTutorPage", () => {
     });
   });
 
+  test("hides reference metadata from suggestions and submits only the question", async () => {
+    const question = "Using NCERT Exercise 3.3 Question 18, simplify (sin x−sin y)/(cos x+cos y).";
+    getDoubtSuggestions.mockResolvedValue({
+      doubt_suggestions: [
+        { id: "with-ref", question: `${question}\n\n\`\`\`extract-ref\n{"citation":"Exercise 3.3","asset_url":"https://example.com/page.jpg"}\n\`\`\`` },
+        { id: "plain", question: "What is evaporation?" },
+        { id: "unfinished", question: "What is condensation?\n```extract-ref\n{\"asset_url\":\"https://example.com/unfinished" },
+        { id: "empty", question: "```extract-ref\n{\"asset_url\":\"https://example.com/only-ref\"}\n```" },
+      ],
+    });
+
+    render(<LikhaVoiceTutorPage user={user} />);
+    await selectLessonContext();
+
+    const chip = await screen.findByRole("button", { name: question });
+    expect(screen.getByRole("button", { name: "What is evaporation?" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "What is condensation?" })).toBeInTheDocument();
+    expect(screen.queryByText(/extract-ref|example\.com|asset_url/)).not.toBeInTheDocument();
+    expect(document.querySelectorAll(".followup-chip")).toHaveLength(3);
+
+    fireEvent.click(chip);
+    await waitFor(() => expect(answerDoubt).toHaveBeenCalledWith(expect.objectContaining({
+      question,
+      display_question: question,
+    })));
+    expect(screen.getByLabelText(/your question for likha/i)).toHaveValue(question);
+  });
+
   test("shows source information and only enables response playback after an answer", async () => {
     render(<LikhaVoiceTutorPage user={user} />);
     await selectLessonContext();
