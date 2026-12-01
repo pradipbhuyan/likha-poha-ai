@@ -461,7 +461,7 @@ def support_view_as_user(user_id: str, admin=Depends(require_admin)):
     if profile.get("role") == "admin":
         write_audit_event(
             event_type="impersonation.denied",
-            actor_user_id=admin.get("id"),
+            actor_user_id=admin["auth_user"].id,
             target_user_id=user_id,
             metadata={"reason": "cannot_impersonate_admin"},
         )
@@ -483,7 +483,7 @@ def support_view_as_user(user_id: str, admin=Depends(require_admin)):
 
     write_audit_event(
         event_type="impersonation.started",
-        actor_user_id=admin.get("id"),
+        actor_user_id=admin["auth_user"].id,
         target_user_id=user_id,
         entity_type=profile.get("role"),
         entity_id=user_id,
@@ -535,7 +535,7 @@ def log_impersonation_event(req: ImpersonationEventRequest, admin=Depends(requir
 
     write_audit_event(
         event_type=req.event_type,
-        actor_user_id=admin.get("id"),
+        actor_user_id=admin["auth_user"].id,
         target_user_id=req.target_user_id,
         metadata={**(req.metadata or {}), "source": "frontend"},
     )

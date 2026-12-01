@@ -422,7 +422,7 @@ function StepViewTabs({ step, lessonDetail, showRaw, showAudit, onPublishSuccess
 
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
-export default function AdminLessonExperienceLabPage({ user }) { // eslint-disable-line no-unused-vars
+export default function AdminLessonExperienceLabPage({ user, shellHeader = false }) { // eslint-disable-line no-unused-vars
   const [labData, setLabData]     = useState(null);
   const [loading, setLoading]     = useState(true);
   const [error, setError]         = useState("");
@@ -535,7 +535,7 @@ export default function AdminLessonExperienceLabPage({ user }) { // eslint-disab
 
       {/* Page header */}
       <div style={{ marginBottom: 16 }}>
-        <h2 style={{ margin: "0 0 4px", fontSize: "1.05rem", fontWeight: 800 }}>Lesson Experience Lab</h2>
+        {!shellHeader && <h2 style={{ margin: "0 0 4px", fontSize: "1.05rem", fontWeight: 800 }}>Lesson Experience Lab</h2>}
         <p style={{ margin: 0, fontSize: ".82rem", color: "#64748b" }}>
           Preview existing lesson content in the improved student UX. Select a lesson, choose a view mode, and inspect step quality.
         </p>

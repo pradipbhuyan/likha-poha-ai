@@ -29,11 +29,16 @@ def _load_logging_settings() -> dict:
             .limit(1)
             .execute()
         )
-        if row.data:
-            return row.data[0]["value"] or {}
-    except Exception:
-        pass
-    return {}
+        if not isinstance(row.data, list):
+            raise ValueError("Invalid settings response")
+        if not row.data:
+            return {}
+        value = row.data[0]["value"]
+        if not isinstance(value, dict):
+            raise ValueError("Invalid logging settings")
+        return value
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail="Unable to load logging settings.") from exc
 
 
 # ── Lesson Card Style Settings ────────────────────────────────────────────────

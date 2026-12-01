@@ -915,13 +915,6 @@ export default function AdminAIStudioPage({ user }) { // eslint-disable-line no-
 
   return (
     <div data-testid="admin-ai-studio-page" style={{ maxWidth: 1100, margin: "0 auto", padding: "0 14px 60px", fontFamily: "inherit" }}>
-      <div style={{ marginBottom: 16 }}>
-        <h2 style={{ margin: "0 0 4px", fontSize: "1.05rem", fontWeight: 800 }}>🎛️ AI Studio</h2>
-        <p style={{ margin: 0, fontSize: ".82rem", color: "#64748b" }}>
-          Configure AI providers, model routing, prompt templates, and monitor usage and quality.
-        </p>
-      </div>
-
       {/* Tabs */}
       <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 20, borderBottom: "1px solid var(--border,#e5e7eb)", paddingBottom: 4 }}>
         {TABS.map(t => (

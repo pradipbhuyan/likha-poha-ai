@@ -1680,18 +1680,6 @@ function RagUploadPage({ user }) {
 
   return (
     <div className="rag-upload-page premium-page premium-rag-page">
-      <section className="premium-section premium-rag-hero">
-        <div className="premium-header">
-          <p className="eyebrow">Admin Knowledge Base</p>
-          <h2>📤 RAG Upload</h2>
-          <p>
-            Upload textbook chapters, notes, worksheets, PDFs, DOCX, PPTX, and
-            image-based content into the AI tutor knowledge base.
-          </p>
-        </div>
-
-      </section>
-
       <section className="premium-rag-workspace-tabs" aria-label="RAG workspace sections">
         {RAG_WORKSPACE_TABS.map((tab) => (
           <button

@@ -12,6 +12,7 @@ Does NOT use TestClient — matches existing test architecture.
 from __future__ import annotations
 
 import datetime
+from types import SimpleNamespace
 from unittest.mock import MagicMock, call, patch
 
 import pytest
@@ -23,7 +24,10 @@ import app.routes.admin_support  as support
 
 # ── Shared test context ───────────────────────────────────────────────────────
 
-ADMIN_CTX = {"id": "admin-1", "role": "admin", "username": "TestAdmin"}
+ADMIN_CTX = {
+    "id": "admin-1", "role": "admin", "username": "TestAdmin",
+    "auth_user": SimpleNamespace(id="admin-1"),
+}
 
 
 def _stub_client(monkeypatch):

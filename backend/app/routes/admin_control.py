@@ -15,6 +15,7 @@ only the routes/helpers with no other natural home: the family overview
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -36,6 +37,11 @@ class UpdateAccessRequest(BaseModel):
     grade: str = "Grade 9"
     board: str = "CBSE"
     ai_model_preference: str = "default"
+    subscription_expires_at: datetime | None = None
+
+
+class UpdateStatusRequest(BaseModel):
+    account_status: Literal["active", "suspended"]
 
 
 class UpdateLimitsRequest(BaseModel):
@@ -269,25 +275,24 @@ def update_child_access(
     data: UpdateAccessRequest,
     admin=Depends(require_admin),
 ):
-    """Update a student's subscription plan, status, and subject access flags."""
+    """Update access; omitted expiry is preserved, explicit null clears it."""
+    updates = {
+        "access_cbse": data.access_cbse,
+        "cbse_subjects": clean_subject_access_list(data.cbse_subjects),
+        "subscription_plan": data.subscription_plan,
+        "account_status": data.account_status,
+        "grade": data.grade or "Grade 9",
+        "board": normalize_board(data.board),
+        "ai_model_preference": normalize_model_preference(data.ai_model_preference),
+    }
+    if "subscription_expires_at" in data.model_fields_set:
+        updates["subscription_expires_at"] = (
+            data.subscription_expires_at.isoformat() if data.subscription_expires_at else None
+        )
     response = (
         admin_client
         .table("profiles")
-        .update({
-            "access_cbse": data.access_cbse,
-            "cbse_subjects": clean_subject_access_list(data.cbse_subjects),
-            "subscription_plan": data.subscription_plan,
-            "account_status": data.account_status,
-            "grade": data.grade or "Grade 9",
-            "board": normalize_board(data.board),
-            "ai_model_preference": normalize_model_preference(
-                data.ai_model_preference,
-            ),
-            # Clear subscription_expires_at when admin explicitly sets access flags.
-            # Without this, a stale expires_at from a previous paid plan would cause
-            # the expiry job to revoke this admin-granted access.
-            "subscription_expires_at": None,
-        })
+        .update(updates)
         .eq("id", child_id)
         .eq("role", "student")
         .execute()
@@ -303,6 +308,25 @@ def update_child_access(
         "success": True,
         "profile": response.data[0],
     }
+
+
+@router.patch("/status/{child_id}")
+def update_child_status(
+    child_id: str,
+    data: UpdateStatusRequest,
+    admin=Depends(require_admin),
+):
+    """Change only the student's account status."""
+    response = (
+        admin_client.table("profiles")
+        .update({"account_status": data.account_status})
+        .eq("id", child_id)
+        .eq("role", "student")
+        .execute()
+    )
+    if not response.data:
+        raise HTTPException(status_code=404, detail="Student not found.")
+    return {"success": True, "profile": response.data[0]}
 
 
 @router.patch("/limits/{child_id}")

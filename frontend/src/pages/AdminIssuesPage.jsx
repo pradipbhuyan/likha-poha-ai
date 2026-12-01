@@ -310,7 +310,6 @@ export default function AdminIssuesPage({user:_user}){
   return(
     <div data-testid="admin-issues-page" style={{maxWidth:1100,margin:"0 auto",padding:"0 0 60px"}}>
       <div style={{marginBottom:20}}>
-        <h2 style={{fontWeight:800,fontSize:"1.2rem",margin:"0 0 3px"}}>🐛 Product Bugs / Student Feedback</h2>
         <div style={{fontSize:".85rem",color:"#64748b"}}>Issue reports submitted by users. Use bulk actions to close or send to Codex.</div>
       </div>
 

@@ -95,11 +95,6 @@ export default function AdminFeedbackPage({ user: _user }) {
 
   return (
     <div data-testid="admin-feedback-page" style={{ maxWidth: 1100, margin: "0 auto", padding: "0 0 60px" }}>
-      <div style={{ marginBottom: 20 }}>
-        <h2 style={{ fontWeight: 800, fontSize: "1.2rem", margin: "0 0 3px" }}>💬 User Feedback</h2>
-        <div style={{ fontSize: ".85rem", color: "#64748b" }}>Feedback and suggestions submitted by students, parents and teachers.</div>
-      </div>
-
       {summary && (
         <div data-testid="feedback-summary-cards" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginBottom: 24 }}>
           <SCard label="Open" value={summary.open} color="#6366f1" testid="stat-open" />

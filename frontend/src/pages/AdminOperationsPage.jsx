@@ -17,7 +17,8 @@
  * In-memory metrics are clearly labelled as process-local.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import AdminOperationsNotifications from "../components/AdminOperationsNotifications";
 import {
   getOperationsSummary,
   getOperationsHealth,
@@ -76,7 +77,10 @@ function SectionHeader({ title, icon }) {
 }
 
 function EventTable({ rows, columns }) {
-  if (!rows || rows.length === 0) {
+  if (!Array.isArray(rows) || rows.some(row => !row || typeof row !== "object" || Array.isArray(row))) {
+    return <div role="status">Event data unavailable.</div>;
+  }
+  if (rows.length === 0) {
     return (
       <div style={{ color: "#94a3b8", fontSize: ".82rem", padding: "10px 0" }}>
         No events in this period.
@@ -84,7 +88,7 @@ function EventTable({ rows, columns }) {
     );
   }
   return (
-    <div style={{ overflowX: "auto" }}>
+    <div style={{ overflowX: "auto" }} role="region" aria-label="Events table" tabIndex={0}>
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: ".82rem" }}>
         <thead>
           <tr>
@@ -134,6 +138,7 @@ function Section({ children, error }) {
     >
       {error && (
         <div
+          role="alert"
           style={{
             background: "#fef2f2",
             border: "1px solid #fecaca",
@@ -147,7 +152,7 @@ function Section({ children, error }) {
           ⚠ {error}
         </div>
       )}
-      {children}
+      {!error && children}
     </div>
   );
 }
@@ -184,21 +189,28 @@ export default function AdminOperationsPage() {
   const [subscriptions, setSubscriptions] = useState(null);
   const [usage, setUsage] = useState(null);
   const [alerts, setAlerts] = useState(null);
+  const [alertQuery, setAlertQuery] = useState("");
   const [expiryStatus, setExpiryStatus] = useState(null);
 
   const [expiryRunning, setExpiryRunning] = useState(false);
+  const expiryRunLock = useRef(false);
   const [expiryResult, setExpiryResult] = useState(null);
   const [expiryConfirm, setExpiryConfirm] = useState(false);
 
   const [errors, setErrors] = useState({});
+  const requestId = useRef(0);
 
   const fetchAll = useCallback(async () => {
+    const id = ++requestId.current;
     setLoading(true);
     setErrors({});
     const errs = {};
     const safe = async (key, fn) => {
       try {
-        return await fn();
+        const data = await fn();
+        if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Response unavailable or incomplete");
+        if (data.error || data.success === false) throw new Error(data.error || "Request failed");
+        return data;
       } catch (e) {
         errs[key] = e?.message || String(e);
         return null;
@@ -215,6 +227,7 @@ export default function AdminOperationsPage() {
       safe("alerts", () => getOperationsAlerts(days)),
       safe("expiryStatus", () => getExpiryJobStatus()),
     ]);
+    if (id !== requestId.current) return;
     setSummary(s);
     setHealth(h);
     setPayments(p);
@@ -228,21 +241,30 @@ export default function AdminOperationsPage() {
   }, [days, refreshKey]);
 
   useEffect(() => {
+    const requests = requestId;
     fetchAll();
+    return () => { requests.current++; };
   }, [fetchAll]);
 
   const handleRunExpiryJob = async () => {
+    if (expiryRunLock.current) return;
+    expiryRunLock.current = true;
     setExpiryConfirm(false);
     setExpiryRunning(true);
     setExpiryResult(null);
     try {
       // authFetch already returns parsed JSON
       const data = await runExpiryJob();
+      if (!data || typeof data !== "object" || Array.isArray(data) || data.success == null) {
+        throw new Error("Incomplete job response");
+      }
       setExpiryResult(data);
       setRefreshKey((k) => k + 1);
     } catch (e) {
-      setExpiryResult({ error: e?.message || "Unknown error" });
+      setExpiryResult({ error: `${e?.message || "Unknown error"}. Outcome may be unknown; refresh and check job status before retrying.` });
+      setRefreshKey((k) => k + 1);
     } finally {
+      expiryRunLock.current = false;
       setExpiryRunning(false);
     }
   };
@@ -266,10 +288,10 @@ export default function AdminOperationsPage() {
       >
         <div>
           <p className="eyebrow">Admin Console</p>
-          <h2 style={{ margin: 0 }}>🖥️ Operations Dashboard</h2>
           <p style={{ color: "#64748b", marginTop: 4, fontSize: ".88rem" }}>
-            System health, payments, subscriptions, and operational metrics.
+            Read-only monitoring of health, payments, subscriptions and usage. The expiry job below changes access and requires confirmation.
           </p>
+          <p>Coverage is limited to records returned by each query. Alert counts use up to 200 recent audit records; recent webhook events show up to 10 and expiry status reads up to 5 runs. Other query limits may apply.</p>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           {/* Date filter */}
@@ -333,12 +355,12 @@ export default function AdminOperationsPage() {
               />
               <StatCard
                 label="Database"
-                value={health?.database?.connected ? "Connected" : "Error"}
-                sub={health?.database?.error || "Supabase OK"}
+                value={health?.database?.connected === true ? "Connected" : health?.database?.connected === false ? "Error" : "Unavailable"}
+                sub={health?.database?.error || (health?.database?.connected === true ? "Supabase OK" : undefined)}
               />
               <StatCard
                 label="Critical Config"
-                value={health?.config_critical_ok ? "Ready" : "Missing"}
+                value={health?.config_critical_ok === true ? "Ready" : health?.config_critical_ok === false ? "Missing" : "Unavailable"}
                 sub="Supabase URL + Service Key"
               />
             </div>
@@ -352,12 +374,12 @@ export default function AdminOperationsPage() {
                       borderRadius: 6,
                       fontSize: ".74rem",
                       fontWeight: 600,
-                      background: v ? "#f0fdf4" : "#fef2f2",
-                      color: v ? "#166534" : "#dc2626",
-                      border: `1px solid ${v ? "#bbf7d0" : "#fecaca"}`,
+                      background: v === true ? "#f0fdf4" : v === false ? "#fef2f2" : "var(--surface2, #f8fafc)",
+                      color: v === true ? "#166534" : v === false ? "#dc2626" : "var(--text, #374151)",
+                      border: `1px solid ${v === true ? "#bbf7d0" : v === false ? "#fecaca" : "var(--border, #e5e7eb)"}`,
                     }}
                   >
-                    {k}: {v ? "✓" : "✗"}
+                    {k}: {v === true ? "✓" : v === false ? "✗" : "Unavailable"}
                   </span>
                 ))}
               </div>
@@ -391,7 +413,7 @@ export default function AdminOperationsPage() {
                 note="In-memory"
               />
             </div>
-            {payments?.recent_failures?.length > 0 && (
+            {Array.isArray(payments?.recent_failures) && payments.recent_failures.length > 0 ? (
               <>
                 <div style={{ fontWeight: 600, fontSize: ".82rem", color: "#dc2626", marginBottom: 6 }}>
                   Recent Failures
@@ -402,12 +424,12 @@ export default function AdminOperationsPage() {
                     { key: "created_at", label: "Time" },
                     { key: "status", label: "Status" },
                     { key: "plan_key", label: "Plan" },
-                    { key: "amount", label: "₹" },
+                    { key: "amount", label: "Amount (currency not provided)" },
                     { key: "order_id", label: "Order ID" },
                   ]}
                 />
               </>
-            )}
+            ) : <EventTable rows={payments?.recent_failures} columns={[]} />}
           </Section>
 
           {/* ── 3. Webhook Monitoring ── */}
@@ -422,19 +444,17 @@ export default function AdminOperationsPage() {
               />
               <StatCard
                 label="Last Received"
-                value={webhooks?.last_received ? "Recent" : "None"}
-                sub={webhooks?.last_received || "No data"}
+                value={webhooks?.last_received ? "Recent" : webhooks?.last_received === null ? "None" : "Unavailable"}
+                sub={webhooks?.last_received || (webhooks?.last_received === null ? "No data" : undefined)}
               />
             </div>
-            {webhooks?.recent_webhook_audit_events?.length > 0 && (
-              <EventTable
-                rows={webhooks.recent_webhook_audit_events}
+            <EventTable
+                rows={webhooks?.recent_webhook_audit_events}
                 columns={[
                   { key: "created_at", label: "Time" },
                   { key: "event_type", label: "Event" },
                 ]}
               />
-            )}
           </Section>
 
           {/* ── 4. Subscription Monitoring ── */}
@@ -457,7 +477,7 @@ export default function AdminOperationsPage() {
                 note="In-memory"
               />
             </div>
-            {subscriptions?.recent_timeline_events?.length > 0 && (
+            {Array.isArray(subscriptions?.recent_timeline_events) && subscriptions.recent_timeline_events.length > 0 ? (
               <>
                 <div style={{ fontWeight: 600, fontSize: ".82rem", marginBottom: 6, color: "#374151" }}>
                   Recent Timeline Events
@@ -473,7 +493,7 @@ export default function AdminOperationsPage() {
                   ]}
                 />
               </>
-            )}
+            ) : <EventTable rows={subscriptions?.recent_timeline_events} columns={[]} />}
           </Section>
 
           {/* ── 5. User & Usage Metrics ── */}
@@ -507,6 +527,8 @@ export default function AdminOperationsPage() {
             </div>
           </Section>
 
+          <AdminOperationsNotifications />
+
           {/* ── 6. Alerts & Incidents ── */}
           <Section error={errors.alerts}>
             <SectionHeader title="Alerts & Incidents" icon="🚨" />
@@ -515,15 +537,23 @@ export default function AdminOperationsPage() {
                 Object.entries(alerts.alert_counts).map(([type, count]) => (
                   <StatCard key={type} label={type} value={count} sub={`Last ${days}d`} />
                 ))}
-              {(!alerts?.alert_counts || Object.keys(alerts.alert_counts).length === 0) && (
+              {!alerts?.alert_counts ? (
+                <div role="status">Alert counts unavailable.</div>
+              ) : Object.keys(alerts.alert_counts).length === 0 && (
                 <div style={{ color: "#64748b", fontSize: ".85rem", padding: "8px 0" }}>
                   No alerts in this period.
                 </div>
               )}
             </div>
-            {alerts?.recent_alerts?.length > 0 && (
-              <EventTable
-                rows={alerts.recent_alerts}
+            <label>Filter loaded alert events
+              <input type="search" value={alertQuery} onChange={event => setAlertQuery(event.target.value)} />
+            </label>
+            <p>Filters returned alert events by event, entity or ID; it does not search all history.</p>
+            <EventTable
+                rows={Array.isArray(alerts?.recent_alerts) ? alerts.recent_alerts.filter(row =>
+                  !row || typeof row !== "object" || Array.isArray(row) ||
+                  [row.event_type, row.entity_type, row.entity_id].some(value => String(value ?? "").toLowerCase().includes(alertQuery.trim().toLowerCase()))
+                ) : alerts?.recent_alerts}
                 columns={[
                   { key: "created_at", label: "Time" },
                   { key: "event_type", label: "Event" },
@@ -531,16 +561,16 @@ export default function AdminOperationsPage() {
                   { key: "entity_id", label: "Entity ID" },
                 ]}
               />
-            )}
           </Section>
 
           {/* ── 7. Expiry Job ── */}
-          <Section error={errors.expiryStatus}>
+          <Section>
             <SectionHeader title="Expiry Job" icon="⏰" />
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
+            {errors.expiryStatus && <div role="alert">Expiry status unavailable: {errors.expiryStatus}. Use Refresh to retry.</div>}
+            {!errors.expiryStatus && <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
               <StatCard
                 label="Last Run"
-                value={expiryStatus?.last_run ? new Date(expiryStatus.last_run).toLocaleString() : "Never"}
+                value={expiryStatus?.last_run ? new Date(expiryStatus.last_run).toLocaleString() : expiryStatus?.last_run === null ? "Never" : "Unavailable"}
                 sub="From audit log"
               />
               <StatCard
@@ -563,7 +593,7 @@ export default function AdminOperationsPage() {
                 value={expiryStatus?.in_memory_counters?.["expiry_job.ran"]}
                 note="In-memory"
               />
-            </div>
+            </div>}
 
             {/* Run button */}
             <div style={{ marginTop: 10 }}>
@@ -642,24 +672,25 @@ export default function AdminOperationsPage() {
               {expiryResult && (
                 <div
                   data-testid="expiry-job-result"
+                  role={expiryResult.error || expiryResult.success === false ? "alert" : "status"}
                   style={{
                     marginTop: 10,
-                    background: expiryResult.error ? "#fef2f2" : "#f0fdf4",
-                    border: `1px solid ${expiryResult.error ? "#fecaca" : "#bbf7d0"}`,
+                    background: expiryResult.error || expiryResult.success === false ? "#fef2f2" : "#f0fdf4",
+                    border: `1px solid ${expiryResult.error || expiryResult.success === false ? "#fecaca" : "#bbf7d0"}`,
                     borderRadius: 8,
                     padding: "10px 14px",
                     fontSize: ".82rem",
-                    color: expiryResult.error ? "#dc2626" : "#166534",
+                    color: expiryResult.error || expiryResult.success === false ? "#dc2626" : "#166534",
                   }}
                 >
-                  {expiryResult.error ? (
-                    <span>✗ Error: {expiryResult.error}</span>
+                  {expiryResult.error || expiryResult.success === false ? (
+                    <span>✗ Error: {expiryResult.error || "Job failed; check status before retrying."}</span>
                   ) : (
                     <span>
-                      ✓ Completed — Inspected: {expiryResult.users_inspected ?? 0},
-                      Revoked: {expiryResult.users_revoked ?? 0},
-                      Skipped: {expiryResult.users_skipped_already_revoked ?? 0},
-                      Errors: {expiryResult.errors ?? 0}
+                      {expiryResult.errors > 0 ? "⚠ Completed with errors" : "Job response"} — Inspected: {expiryResult.users_inspected ?? "Unavailable"},
+                      Revoked: {expiryResult.users_revoked ?? "Unavailable"},
+                      Skipped: {expiryResult.users_skipped_already_revoked ?? "Unavailable"},
+                      Errors: {expiryResult.errors ?? "Unavailable"}
                     </span>
                   )}
                 </div>

@@ -115,3 +115,89 @@
 .dark-mode .admin-tab-btn.active {
   background: rgba(99, 102, 241, 0.12);
 }
+
+/* Family rows retain independent native disclosure state. */
+.admin-control-page .admin-family-section {
+  margin: 8px 16px;
+}
+.admin-control-page .admin-family-details {
+  border: 1px solid var(--border, #d1d5db);
+  border-radius: 10px;
+  background: var(--panel, #fff);
+  padding: 12px 14px;
+  min-width: 0;
+}
+.admin-control-page .admin-family-details[open] {
+  border-color: var(--primary, #6366f1);
+}
+.admin-control-page .admin-family-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.admin-control-page .admin-family-summary::before { content: "▸"; }
+.admin-control-page .admin-family-details[open] > .admin-family-summary::before { content: "▾"; }
+.admin-control-page .admin-family-details[open] > .admin-family-summary {
+  color: var(--primary, #6366f1);
+  border-bottom: 1px solid var(--border, #d1d5db);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+.admin-control-page .admin-family-summary span {
+  font-size: .82rem;
+  color: var(--muted, #64748b);
+}
+.admin-control-page .admin-family-summary:focus-visible {
+  outline: 2px solid var(--primary, #6366f1);
+  outline-offset: 4px;
+}
+@media (max-width: 640px) {
+  .admin-control-page .admin-family-section { margin: 8px; }
+  .admin-control-page .admin-family-summary { gap: 5px 10px; }
+}
+
+/* Compact student disclosures in the admin Families workspace. */
+.admin-student-summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.admin-student-summary::before { content: "▸"; }
+.admin-student-details[open] > .admin-student-summary::before { content: "▾"; }
+.admin-student-summary:focus-visible { outline: 2px solid var(--primary, #6366f1); outline-offset: 4px; }
+.admin-student-summary strong { font-size: 1rem; }
+.admin-student-summary span { font-size: .82rem; color: var(--muted); }
+.admin-create-section nav[aria-label="Accounts sections"] { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 640px) {
+  .admin-student-summary { align-items: flex-start; flex-direction: column; gap: 4px; }
+}
+
+/* Association-only responsive layout. */
+.admin-control-page .association-intro { padding: 16px 20px 0; }
+.admin-control-page .association-intro p,
+.admin-control-page .association-hint { color: var(--muted, #64748b); font-size: .85rem; }
+.admin-control-page .association-search-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+.admin-control-page #admin-tab-panel-associations { overflow-wrap: anywhere; }
+.admin-control-page #admin-tab-panel-associations input { box-sizing: border-box; min-width: 0; }
+@media (max-width: 640px) {
+  .admin-control-page .association-search-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+}
+
+/* Keep saved-view results scrollable without expanding the page on small screens. */
+.admin-control-page .admin-saved-views { grid-template-columns: 220px minmax(0, 1fr); }
+.admin-control-page .admin-saved-views > * { min-width: 0; }
+@media (max-width: 640px) {
+  .admin-control-page .admin-saved-views { grid-template-columns: minmax(0, 1fr); }
+}

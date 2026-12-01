@@ -9,7 +9,7 @@
  *
  * Props: accessToken
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
@@ -59,9 +59,10 @@ function StatCard({ label, value, state = STATE_OK, sub, format = "number" }) {
         Unable to load
       </span>
     );
+  } else if (value === null || value === undefined) {
+    display = <span style={{ fontSize: ".75rem", color: "#64748b" }}>Unavailable</span>;
   } else {
-    // STATE_OK — value must be defined; null means zero
-    const v = value ?? 0;
+    const v = value;
     if (format === "percent") {
       display = <>{v}%</>;
     } else if (format === "string") {
@@ -119,26 +120,41 @@ function TrendChart({ title, data, state = STATE_OK, valueKey = "count", color =
         Unable to load
       </div>
     );
-  } else if (!data || data.length === 0) {
+  } else if (!Array.isArray(data)) {
+    body = <div role="status">Trend data unavailable.</div>;
+  } else if (data.length === 0) {
     body = (
       <div data-testid="trend-no-activity"
         style={{ fontSize: ".75rem", color: "#94a3b8", padding: "8px 0" }}>
         No activity during selected period
       </div>
     );
+  } else if (data.some(d => d?.[valueKey] == null || !Number.isFinite(Number(d[valueKey])))) {
+    body = <div role="status">Trend data incomplete; one or more values are unavailable.</div>;
   } else {
-    const max = Math.max(...data.map(d => d[valueKey] || 0), 1);
+    const max = Math.max(...data.map(d => Number(d[valueKey])), 1);
     body = (
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 2, height, overflowX: "auto" }}>
-        {data.map((d, i) => (
-          <div key={i} title={`${d.date}: ${d[valueKey]}`}
-            style={{
-              flex: "0 0 12px",
-              height: `${Math.max(4, ((d[valueKey] || 0) / max) * height)}px`,
-              background: color, borderRadius: "2px 2px 0 0", minWidth: 8, cursor: "default",
-            }} />
-        ))}
-      </div>
+      <>
+        <div aria-hidden="true" style={{ display: "flex", alignItems: "flex-end", gap: 2, height, overflowX: "auto" }}>
+          {data.map((d, i) => (
+            <div key={i} title={`${d.date}: ${d[valueKey]}`}
+              style={{
+                flex: "0 0 12px",
+                height: `${Math.max(4, (Number(d[valueKey]) / max) * height)}px`,
+                background: color, borderRadius: "2px 2px 0 0", minWidth: 8, cursor: "default",
+              }} />
+          ))}
+        </div>
+        <details>
+          <summary>View {title} data</summary>
+          <div style={{ overflowX: "auto" }} role="region" aria-label={`${title} trend data`} tabIndex={0}>
+            <table>
+              <thead><tr><th scope="col">Date</th><th scope="col">Value</th></tr></thead>
+              <tbody>{data.map((d, i) => <tr key={i}><td>{d.date ?? "Unavailable"}</td><td>{d[valueKey]}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </details>
+      </>
     );
   }
 
@@ -174,6 +190,9 @@ function DiagnosticsPanel({ accessToken }) {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       const d = await r.json();
+      if (r.ok === false || !d || typeof d !== "object" || Array.isArray(d) || d.success === false || d.error) {
+        throw new Error(d?.detail || d?.error || "Diagnostics unavailable");
+      }
       setDiag(d);
     } catch (e) { setError(e.message); }
     setLoading(false);
@@ -189,7 +208,7 @@ function DiagnosticsPanel({ accessToken }) {
   return (
     <div data-testid="diagnostics-panel"
       style={{ marginTop: 16, border: "1px solid var(--border,#e5e7eb)", borderRadius: 10, overflow: "hidden" }}>
-      <button onClick={() => { setOpen(o => !o); if (!open && !diag) load(); }}
+      <button aria-expanded={open} onClick={() => { setOpen(o => !o); if (!open && !diag) load(); }}
         style={{ width: "100%", padding: "10px 14px", background: "var(--surface2,#f8fafc)", border: "none", cursor: "pointer", textAlign: "left", fontFamily: "inherit", display: "flex", alignItems: "center", gap: 8 }}>
         <span style={{ fontSize: ".82rem", fontWeight: 700, color: "#64748b" }}>🔍 Connection Diagnostics</span>
         <span style={{ fontSize: ".72rem", color: "#94a3b8", flex: 1 }}>Admin-only · Safe · No secrets</span>
@@ -199,7 +218,7 @@ function DiagnosticsPanel({ accessToken }) {
       {open && (
         <div style={{ padding: "12px 14px", background: "var(--panel,#fff)" }}>
           {loading && <div style={{ color: "#94a3b8", fontSize: ".82rem" }}>Running diagnostics…</div>}
-          {error   && <div style={{ color: "#dc2626", fontSize: ".82rem" }}>⚠ {error}</div>}
+          {error && <div role="alert" style={{ color: "#dc2626", fontSize: ".82rem" }}>⚠ {error} <button type="button" onClick={load} disabled={loading}>Retry diagnostics</button></div>}
           {diag && (
             <>
               {/* Connection summary */}
@@ -208,20 +227,22 @@ function DiagnosticsPanel({ accessToken }) {
                 <span>
                   <strong>Service role key:</strong>{" "}
                   <span style={{ color: diag.service_role_configured ? "#166534" : "#dc2626", fontWeight: 700 }}>
-                    {diag.service_role_configured ? "✓ Configured" : "✗ Missing"}
+                    {diag.service_role_configured === true ? "✓ Configured" : diag.service_role_configured === false ? "✗ Missing" : "Unavailable"}
                   </span>
                 </span>
                 <span>
                   <strong>Data source:</strong>{" "}
-                  {diag.data_source_appears_correct
-                    ? <span style={{ color: "#166534", fontWeight: 700 }}>✓ Has data ({diag.profiles_row_count} profiles)</span>
-                    : <span style={{ color: "#dc2626", fontWeight: 700 }}>⚠ profiles = {diag.profiles_row_count ?? "unknown"} rows</span>
+                  {diag.data_source_appears_correct === true
+                    ? <span style={{ color: "#166534", fontWeight: 700 }}>✓ Has data ({diag.profiles_row_count ?? "unknown"} profiles)</span>
+                    : diag.data_source_appears_correct === false
+                      ? <span style={{ color: "#dc2626", fontWeight: 700 }}>⚠ profiles = {diag.profiles_row_count ?? "unknown"} rows</span>
+                      : <span>Unavailable</span>
                   }
                 </span>
               </div>
 
               {/* Warnings */}
-              {(diag.warnings || []).map((w, i) => (
+              {(Array.isArray(diag.warnings) ? diag.warnings : []).map((w, i) => (
                 <div key={i} data-testid={`diag-warning-${w.code}`}
                   style={{
                     padding: "8px 12px", borderRadius: 7, marginBottom: 8, fontSize: ".8rem",
@@ -236,6 +257,7 @@ function DiagnosticsPanel({ accessToken }) {
               ))}
 
               {/* Table probes */}
+              {!Array.isArray(diag.tables) && <p role="status">Table probe results unavailable.</p>}
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: ".78rem" }}>
                   <thead>
@@ -246,7 +268,7 @@ function DiagnosticsPanel({ accessToken }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {(diag.tables || []).map(t => {
+                    {(Array.isArray(diag.tables) ? diag.tables : []).map(t => {
                       const sc = STATE_COLOR[t.state] || STATE_COLOR.query_error;
                       return (
                         <tr key={t.table} style={{ borderBottom: "1px solid var(--border,#f1f5f9)" }}>
@@ -283,46 +305,60 @@ function DiagnosticsPanel({ accessToken }) {
 
 // ── AdminAnalytics ────────────────────────────────────────────────────────────
 
-export default function AdminAnalytics({ accessToken }) {
-  const [days, setDays]       = useState(30);
+export default function AdminAnalytics({ accessToken, initialDays = 30, onDaysChange }) {
+  const [days, setDays]       = useState(initialDays);
   const [summary, setSummary] = useState(null);
   const [trends, setTrends]   = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError]     = useState(null);
+  const requestId = useRef(0);
 
   const load = useCallback(async () => {
-    if (!accessToken) return;
-    setLoading(true); setError(null);
-    try {
-      const [s, t] = await Promise.all([
-        fetch(`${API}/api/admin/analytics/summary?days=${days}`, {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        }).then(r => r.json()),
-        fetch(`${API}/api/admin/analytics/trends?days=${days}`, {
-          headers: { Authorization: `Bearer ${accessToken}` },
-        }).then(r => r.json()),
-      ]);
-      setSummary(s);
-      setTrends(t);
-    } catch (e) {
-      setError(e.message || "Network error");
+    const id = ++requestId.current;
+    if (!accessToken) {
+      setSummary(null); setTrends(null); setError("Analytics unavailable: no access token."); setLoading(false);
+      return;
     }
+    setLoading(true); setError(null); setSummary(null); setTrends(null);
+    const get = async (path) => {
+      const response = await fetch(`${API}/api/admin/analytics/${path}?days=${days}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      const data = await response.json();
+      if (response.ok === false || !data || typeof data !== "object" || Array.isArray(data) || data.success === false || data.error) {
+        throw new Error(data?.error || data?.detail || `${path} request failed`);
+      }
+      return data;
+    };
+    const [s, t] = await Promise.allSettled([get("summary"), get("trends")]);
+    if (id !== requestId.current) return;
+    setSummary(s.status === "fulfilled" ? s.value : null);
+    setTrends(t.status === "fulfilled" ? t.value : null);
+    const failures = [
+      s.status === "rejected" ? `Summary: ${s.reason?.message || "request failed"}` : null,
+      t.status === "rejected" ? `Trends: ${t.reason?.message || "request failed"}` : null,
+    ].filter(Boolean);
+    setError(failures.length ? failures.join("; ") : null);
     setLoading(false);
   }, [accessToken, days]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    const requests = requestId;
+    load();
+    return () => { requests.current++; };
+  }, [load]);
 
   const u   = summary?.users    || {};
   const p   = summary?.payments || {};
   const ai  = summary?.ai_usage || {};
 
   // Per-metric states from backend
-  const usersState       = loading ? STATE_LOADING : (u.query_ok === false ? (p.query_state === STATE_PERMISSION ? STATE_PERMISSION : STATE_ERROR) : STATE_OK);
-  const paymentsState    = loading ? STATE_LOADING : (p.query_ok === false ? (p.query_state || STATE_ERROR) : STATE_OK);
-  const offerState       = loading ? STATE_LOADING : (summary?.offer_redemptions_state || STATE_MISSING);
-  const assignState      = loading ? STATE_LOADING : (summary?.teacher_assignments_state || STATE_MISSING);
-  const aiState          = loading ? STATE_LOADING : (ai.state || STATE_MISSING);
-  const mockState        = loading ? STATE_LOADING : (summary?.mock_tests_state || STATE_MISSING);
+  const usersState       = loading ? STATE_LOADING : (!summary ? STATE_ERROR : (u.query_ok === false ? (u.query_state === STATE_PERMISSION ? STATE_PERMISSION : STATE_ERROR) : STATE_OK));
+  const paymentsState    = loading ? STATE_LOADING : (!summary ? STATE_ERROR : (p.query_ok === false ? (p.query_state || STATE_ERROR) : STATE_OK));
+  const offerState       = loading ? STATE_LOADING : (!summary ? STATE_ERROR : (summary?.offer_redemptions_state || STATE_OK));
+  const assignState      = loading ? STATE_LOADING : (!summary ? STATE_ERROR : (summary?.teacher_assignments_state || STATE_OK));
+  const aiState          = loading ? STATE_LOADING : (!summary ? STATE_ERROR : (ai.state || (ai.available === false ? trends?.data_availability?.ai_usage_logs_state : null) || STATE_OK));
+  const mockState        = loading ? STATE_LOADING : (!summary ? STATE_ERROR : (summary?.mock_tests_state || STATE_OK));
 
   return (
     <div data-testid="admin-analytics">
@@ -331,7 +367,7 @@ export default function AdminAnalytics({ accessToken }) {
         <h3 style={{ margin: 0, fontSize: ".95rem", fontWeight: 700 }}>📊 Admin Analytics</h3>
         <div style={{ display: "flex", gap: 4 }}>
           {[7, 30, 90].map(d => (
-            <button key={d} onClick={() => setDays(d)}
+            <button key={d} type="button" aria-pressed={days === d} onClick={() => { setDays(d); onDaysChange?.(d); }}
               style={{
                 padding: "4px 10px", borderRadius: 6, border: "1px solid var(--border,#e5e7eb)",
                 background: days === d ? "#6366f1" : "var(--panel,#fff)",
@@ -341,16 +377,18 @@ export default function AdminAnalytics({ accessToken }) {
               {d}d
             </button>
           ))}
-          <button onClick={load} disabled={loading}
+          <button type="button" aria-label="Refresh analytics" onClick={load} disabled={loading}
             style={{ padding: "4px 10px", borderRadius: 6, border: "1px solid var(--border,#e5e7eb)", background: "var(--panel,#fff)", cursor: "pointer", fontSize: ".78rem", fontWeight: 600, fontFamily: "inherit", color: "#6366f1" }}>
             {loading ? "…" : "↺"}
           </button>
         </div>
       </div>
 
+      <p>Figures and trends cover records returned by the server queries. Total coverage and query limits are not provided; results may be incomplete.</p>
+
       {/* ── Fetch-level error (network / 5xx) ────────────────────────── */}
       {error && (
-        <div style={{ color: "#dc2626", fontSize: ".82rem", marginBottom: 10 }}>⚠ {error}</div>
+        <div role="alert" style={{ color: "#dc2626", fontSize: ".82rem", marginBottom: 10 }}>⚠ {error} <button type="button" onClick={load}>Retry analytics</button></div>
       )}
 
       {/* ── Users section ────────────────────────────────────────────── */}
@@ -370,7 +408,7 @@ export default function AdminAnalytics({ accessToken }) {
         <StatCard label="Paid"          value={p.paid}                      state={paymentsState} />
         <StatCard label="Failed"        value={p.failed}                    state={paymentsState} />
         <StatCard label="Success Rate"
-          value={p.conversion_rate_percent != null ? p.conversion_rate_percent : 0}
+          value={p.conversion_rate_percent}
           state={paymentsState}
           format="percent" />
       </div>
@@ -399,34 +437,34 @@ export default function AdminAnalytics({ accessToken }) {
       </div>
 
       {/* ── Trend charts ─────────────────────────────────────────────── */}
-      {(summary || loading) && (
+      {(summary || trends || loading || error) && (
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 12 }}>
           <TrendChart
             title="Signups"
             data={trends?.signup_trend}
-            state={loading ? STATE_LOADING : (trends?.signup_trend_state || STATE_OK)}
+            state={loading ? STATE_LOADING : (!trends ? STATE_ERROR : (trends?.signup_trend_state || STATE_OK))}
             color="#6366f1" />
           <TrendChart
             title="Payments Paid"
             data={trends?.payment_trend}
-            state={loading ? STATE_LOADING : (trends?.payment_trend_state || STATE_OK)}
+            state={loading ? STATE_LOADING : (!trends ? STATE_ERROR : (trends?.payment_trend_state || STATE_OK))}
             valueKey="paid"
             color="#22c55e" />
           <TrendChart
             title="Offer Redemptions"
             data={trends?.offer_redemption_trend}
-            state={loading ? STATE_LOADING : (trends?.offer_redemption_state || STATE_MISSING)}
+            state={loading ? STATE_LOADING : (!trends ? STATE_ERROR : (trends?.offer_redemption_state || STATE_OK))}
             color="#8b5cf6" />
           <TrendChart
             title="AI Tokens Used"
-            data={trends?.ai_usage_trend || []}
-            state={loading ? STATE_LOADING : (trends?.ai_usage_trend_state || STATE_MISSING)}
+            data={trends?.ai_usage_trend}
+            state={loading ? STATE_LOADING : (!trends ? STATE_ERROR : (trends?.ai_usage_trend_state || STATE_OK))}
             valueKey="tokens"
             color="#f59e0b" />
           <TrendChart
             title="Mock Tests"
-            data={trends?.mock_test_trend || []}
-            state={loading ? STATE_LOADING : (trends?.mock_test_trend_state || STATE_MISSING)}
+            data={trends?.mock_test_trend}
+            state={loading ? STATE_LOADING : (!trends ? STATE_ERROR : (trends?.mock_test_trend_state || STATE_OK))}
             color="#0ea5e9" />
         </div>
       )}

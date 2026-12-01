@@ -23,6 +23,7 @@ import * as ops from "../api/adminOperations";
 
 // Mock all adminOperations exports
 vi.mock("../api/adminOperations", () => ({
+  getNotifications: vi.fn().mockResolvedValue({ notifications: [] }),
   getOperationsSummary: vi.fn(),
   getOperationsHealth: vi.fn(),
   getOperationsPayments: vi.fn(),
@@ -163,6 +164,81 @@ describe("AdminOperationsPage", () => {
     expect(await screen.findByText("Payment Monitoring")).toBeInTheDocument();
   });
 
+  test("reports payment query errors and does not label unknown currency as INR", async () => {
+    ops.getOperationsPayments.mockResolvedValueOnce({
+      success: true, error: "Synthetic query failure", summary: { total_payments: 0 },
+    }).mockResolvedValueOnce({
+      success: true, summary: { total_payments: 1 },
+      recent_failures: [{ amount: 0, status: "failed", order_id: "synthetic" }],
+    });
+    render(<AdminOperationsPage user={adminUser} />);
+    expect(await screen.findByText(/Synthetic query failure/)).toBeInTheDocument();
+    expect(screen.queryByText("Total Payments")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /↺ Refresh/i }));
+    expect(await screen.findByText("Amount (currency not provided)")).toBeInTheDocument();
+    expect(screen.getByText("synthetic")).toBeInTheDocument();
+    expect(ops.runExpiryJob).not.toHaveBeenCalled();
+  });
+
+  test("reports a null section and does not treat unknown config as missing", async () => {
+    ops.getOperationsPayments.mockResolvedValue(null);
+    ops.getOperationsHealth.mockResolvedValue({
+      success: true, app: { status: "ok" }, config: { UNKNOWN: null, PRESENT: true, ABSENT: false },
+    });
+    render(<AdminOperationsPage user={adminUser} />);
+    expect(await screen.findByText(/Response unavailable or incomplete/)).toBeInTheDocument();
+    expect(screen.getByText("UNKNOWN: Unavailable")).toBeInTheDocument();
+    expect(screen.getByText("PRESENT: ✓")).toBeInTheDocument();
+    expect(screen.getByText("ABSENT: ✗")).toBeInTheDocument();
+    expect(screen.queryByText("Total Payments")).not.toBeInTheDocument();
+    expect(ops.runExpiryJob).not.toHaveBeenCalled();
+  });
+
+  test("distinguishes incomplete responses from explicit empty and zero values", async () => {
+    ops.getOperationsHealth.mockResolvedValue({ success: true });
+    ops.getOperationsWebhooks.mockResolvedValue({ success: true });
+    ops.getOperationsAlerts.mockResolvedValue({ success: true });
+    ops.getExpiryJobStatus.mockResolvedValue({ success: true });
+    render(<AdminOperationsPage user={adminUser} />);
+    expect(await screen.findByText("Alert counts unavailable.")).toBeInTheDocument();
+    expect(screen.queryByText("No alerts in this period.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Supabase OK")).not.toBeInTheDocument();
+    expect(screen.queryByText("Never")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Unavailable").length).toBeGreaterThan(0);
+    expect(ops.runExpiryJob).not.toHaveBeenCalled();
+  });
+
+  test("distinguishes missing and malformed event lists from empty lists and recovers", async () => {
+    ops.getOperationsPayments.mockResolvedValueOnce({ success: true, recent_failures: [null] })
+      .mockResolvedValueOnce({ success: true, recent_failures: [] });
+    ops.getOperationsWebhooks.mockResolvedValueOnce({ success: true })
+      .mockResolvedValueOnce({ success: true, recent_webhook_audit_events: [] });
+    render(<AdminOperationsPage user={adminUser} />);
+    await screen.findByText("Payment Monitoring");
+    expect(screen.getAllByText("Event data unavailable.")).toHaveLength(2);
+    expect(screen.getAllByText("No events in this period.")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: /↺ Refresh/i }));
+    await waitFor(() => expect(screen.queryByText("Event data unavailable.")).not.toBeInTheDocument());
+    expect(screen.getAllByText("No events in this period.")).toHaveLength(4);
+    expect(ops.runExpiryJob).not.toHaveBeenCalled();
+  });
+
+  test("reports incomplete and failed mocked expiry results without inventing zero counts", async () => {
+    ops.runExpiryJob.mockResolvedValueOnce({ success: true, users_inspected: 0, errors: 2 })
+      .mockResolvedValueOnce({ success: false });
+    render(<AdminOperationsPage user={adminUser} />);
+    await screen.findByText("Expiry Job");
+    fireEvent.click(screen.getByTestId("run-expiry-job-btn"));
+    fireEvent.click(screen.getByTestId("confirm-expiry-job-btn"));
+    expect(await screen.findByTestId("expiry-job-result")).toHaveTextContent("Completed with errors");
+    expect(screen.getByTestId("expiry-job-result")).toHaveTextContent("Inspected: 0");
+    expect(screen.getByTestId("expiry-job-result")).toHaveTextContent("Revoked: Unavailable");
+    await waitFor(() => expect(screen.getByTestId("run-expiry-job-btn")).toBeEnabled());
+    fireEvent.click(screen.getByTestId("run-expiry-job-btn"));
+    fireEvent.click(screen.getByTestId("confirm-expiry-job-btn"));
+    await waitFor(() => expect(screen.getByTestId("expiry-job-result")).toHaveTextContent("Job failed"));
+  });
+
   test("refresh button reloads all data", async () => {
     render(<AdminOperationsPage user={adminUser} />);
     await screen.findByText("System Health");
@@ -189,6 +265,20 @@ describe("AdminOperationsPage", () => {
     await waitFor(() => {
       expect(ops.getOperationsPayments).toHaveBeenCalledWith(7);
     });
+  });
+
+  test("an incomplete mocked job response warns of an unknown outcome and refreshes status", async () => {
+    ops.runExpiryJob.mockResolvedValueOnce({});
+    render(<AdminOperationsPage user={adminUser} />);
+    await screen.findByText("Expiry Job");
+    fireEvent.click(screen.getByTestId("run-expiry-job-btn"));
+    fireEvent.click(screen.getByTestId("confirm-expiry-job-btn"));
+    const result = await screen.findByTestId("expiry-job-result");
+    expect(result).toHaveAttribute("role", "alert");
+    expect(result).toHaveTextContent("Incomplete job response");
+    expect(result).toHaveTextContent("Outcome may be unknown");
+    await waitFor(() => expect(ops.getExpiryJobStatus).toHaveBeenCalledTimes(2));
+    expect(ops.runExpiryJob).toHaveBeenCalledTimes(1);
   });
 
   test("expiry job confirmation flow works correctly", async () => {

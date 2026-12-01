@@ -139,7 +139,6 @@ export default function AdminTechDebtPage({ user: _user }) {
   return (
     <div data-testid="admin-tech-debt-page" style={{ maxWidth: 1100, margin: "0 auto", padding: "0 0 60px" }}>
       <div style={{ marginBottom: 20 }}>
-        <h2 style={{ fontWeight: 800, fontSize: "1.2rem", margin: "0 0 3px" }}>🛠️ Tech Debt Backlog</h2>
         <div style={{ fontSize: ".85rem", color: "#64748b" }}>Assimilated from user feedback and bug reports. Sorted by criticality — approve to add to the engineering backlog.</div>
       </div>
 

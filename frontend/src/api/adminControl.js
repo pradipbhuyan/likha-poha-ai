@@ -185,6 +185,23 @@ export async function updateChildAccess(childId, payload, accessToken) {
   return response.json();
 }
 
+export async function updateChildStatus(childId, accountStatus, accessToken) {
+  const response = await adminFetch(
+    `/api/admin-control/status/${childId}`,
+    {
+      method: "PATCH",
+      headers: authHeaders(accessToken),
+      body: JSON.stringify({ account_status: accountStatus }),
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(await parseError(response, "Failed to update status"));
+  }
+
+  return response.json();
+}
+
 export async function updateChildLimits(childId, payload, accessToken) {
   /** Save a student's daily and monthly token limits. */
   const response = await adminFetch(

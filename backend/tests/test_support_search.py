@@ -18,6 +18,7 @@ Covers:
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -25,7 +26,10 @@ import pytest
 import app.routes.admin_support as support
 from app.routes.admin_support import support_user_search, support_view_as_user
 
-ADMIN_CTX = {"id": "admin-1", "role": "admin", "username": "TestAdmin"}
+ADMIN_CTX = {
+    "id": "admin-1", "role": "admin", "username": "TestAdmin",
+    "auth_user": SimpleNamespace(id="admin-1"),
+}
 
 
 def _profile(uid="u1", username="Akshita", email="akshita@example.com", role="student"):

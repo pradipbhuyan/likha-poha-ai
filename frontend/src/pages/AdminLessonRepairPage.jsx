@@ -328,7 +328,7 @@ function TaskDrawer({ taskId, onClose, onApprove, onPublish, onRerun }) {
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 
-export default function AdminLessonRepairPage({ user }) { // eslint-disable-line no-unused-vars
+export default function AdminLessonRepairPage({ user, shellHeader = false }) { // eslint-disable-line no-unused-vars
   const [auditMeta, setAuditMeta] = useState(null);
   const [currentJob, setCurrentJob] = useState(null);
   const [tasks, setTasks] = useState([]);
@@ -477,7 +477,7 @@ export default function AdminLessonRepairPage({ user }) { // eslint-disable-line
 
       {/* Header */}
       <div style={{ marginBottom: 20 }}>
-        <h2 style={{ margin: "0 0 4px", fontSize: "1.05rem", fontWeight: 800 }}>🔧 Lesson Repair</h2>
+        {!shellHeader && <h2 style={{ margin: "0 0 4px", fontSize: "1.05rem", fontWeight: 800 }}>🔧 Lesson Repair</h2>}
         <p style={{ margin: 0, fontSize: ".82rem", color: "#64748b" }}>
           Repair lessons that failed the 8-section audit. LLM repair is opt-in only.
         </p>

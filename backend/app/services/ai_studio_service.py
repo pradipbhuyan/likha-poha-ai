@@ -183,15 +183,17 @@ def _mask_key(key: Optional[str]) -> str:
 
 def _get_ai_settings() -> dict:
     """Load the full ai_settings object from admin_settings."""
-    try:
-        from app.services.auth_service import admin_client  # noqa: PLC0415
-        resp = (admin_client.table("admin_settings")
-                .select("value").eq("key", "ai_settings").limit(1).execute())
-        if resp.data:
-            return resp.data[0].get("value") or {}
-    except Exception as e:
-        _log.warning("Could not load ai_settings: %s", e)
-    return {}
+    from app.services.auth_service import admin_client  # noqa: PLC0415
+    resp = (admin_client.table("admin_settings")
+            .select("value").eq("key", "ai_settings").limit(1).execute())
+    if not resp.data:
+        return {}
+    value = resp.data[0].get("value")
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise ValueError("Invalid AI settings")
+    return value
 
 
 def _save_ai_settings(updates: dict) -> bool:
@@ -323,8 +325,8 @@ def save_provider(provider_key: str, data: dict, admin_id: str) -> dict:
     if data.get("base_url") and provider_key in ("ollama_cloud", "ollama_local"):
         settings_updates[f"{provider_key}_base_url"] = data["base_url"].strip()
 
-    if settings_updates:
-        _save_ai_settings(settings_updates)
+    if settings_updates and not _save_ai_settings(settings_updates):
+        return {"success": False, "message": "Unable to save provider settings; the result may be partial. Reload before retrying."}
 
     # Update DB config row
     try:
@@ -347,12 +349,13 @@ def save_provider(provider_key: str, data: dict, admin_id: str) -> dict:
          .upsert(db_updates, on_conflict="provider_key").execute())
     except Exception as db_err:
         _log.warning("Could not update ai_provider_configs for %s: %s", provider_key, db_err)
+        return {"success": False, "message": "Unable to save provider configuration; the result may be partial. Reload before retrying."}
 
     # Handle primary/fallback switching
-    if data.get("set_as_primary"):
-        _save_ai_settings({"provider": provider_key})
-    if data.get("set_as_fallback"):
-        _save_ai_settings({"fallback_provider": provider_key})
+    if data.get("set_as_primary") and not _save_ai_settings({"provider": provider_key}):
+        return {"success": False, "message": "Unable to set primary provider; the result may be partial. Reload before retrying."}
+    if data.get("set_as_fallback") and not _save_ai_settings({"fallback_provider": provider_key}):
+        return {"success": False, "message": "Unable to set fallback provider; the result may be partial. Reload before retrying."}
 
     _log.info("[ai_studio] provider=%s saved by admin=%s", provider_key, admin_id)
     return {"success": True, "message": f"{meta['display_name']} configuration saved."}

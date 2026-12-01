@@ -168,15 +168,6 @@ function AdminPricingCalculatorPage() {
   return (
     <div className="premium-page admin-pricing-calculator-page">
       <section className="premium-section admin-pricing-hero">
-        <div className="premium-header">
-          <p className="eyebrow">Pricing Readiness</p>
-          <h2>🧮 Pricing Calculator</h2>
-          <p>
-            Estimate monthly cost per student from enabled subjects, model
-            usage, platform costs, database costs, and domain fees.
-          </p>
-        </div>
-
         <div className="pricing-result-grid">
           <div className="pricing-result-card">
             <span>Token Cost</span>

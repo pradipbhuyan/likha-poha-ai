@@ -75,7 +75,7 @@ function IssueRow({ issue }) {
   );
 }
 
-export default function AdminQACenterPage({ user: _user, setActivePage }) {
+export default function AdminQACenterPage({ user: _user, setActivePage, shellHeader = false }) {
   const [activeModule, setActiveModule] = useState("lessonQuality");
   const [report, setReport]         = useState(null);
   const [loadingReport, setLoadingReport] = useState(true);
@@ -145,12 +145,12 @@ export default function AdminQACenterPage({ user: _user, setActivePage }) {
 
   return (
     <div data-testid="admin-qa-center" style={{ maxWidth:1100, margin:"0 auto", padding:"0 0 60px", overflowX:"hidden" }}>
-
-      {/* Header */}
-      <div style={{ marginBottom:20 }}>
-        <h2 style={{ fontWeight:800, fontSize:"1.2rem", margin:"0 0 3px" }}>🧪 Platform QA Center</h2>
-        <div style={{ fontSize:".85rem", color:"var(--text-muted,#64748b)" }}>Automated quality audits for lesson content, formulas, and student flows.</div>
-      </div>
+      {!shellHeader && (
+        <div style={{ marginBottom:20 }}>
+          <h2 style={{ fontWeight:800, fontSize:"1.2rem", margin:"0 0 3px" }}>🧪 Platform QA Center</h2>
+          <div style={{ fontSize:".85rem", color:"var(--text-muted,#64748b)" }}>Automated quality audits for lesson content, formulas, and student flows.</div>
+        </div>
+      )}
 
       {/* Module selector grid */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(200px,1fr))", gap:10, marginBottom:24 }}>

@@ -45,10 +45,24 @@ import {
   Upload,
   Mail,
   Mic,
+  ChevronDown,
 } from "lucide-react";
 
 import logo from "../assets/AITutorLogo1.png";
 import { isAllAccessTestUser } from "../utils/testAccounts";
+import { ADMIN_CONTROL_DESTINATIONS } from "../utils/adminNavigation";
+import { ADMIN_PAGE_ICONS, ADMIN_TAB_ICONS } from "../utils/pageIcons";
+import "./AdminSidebar.css";
+
+const ADMIN_AREAS = [
+  { id: "overview", label: "Overview", keys: [] },
+  { id: "users", label: "Users & Support", keys: [] },
+  { id: "content", label: "Content & Learning", keys: ["cacheManagement", "ragUpload", "syllabusReview", "lessonRepair", "lessonExperience", "examPrep", "leaderboard"] },
+  { id: "issues", label: "Issues & Quality", keys: ["adminIssues", "adminFeedback", "adminTechDebt", "adminQACenter", "learningSimulation", "performanceTests"] },
+  { id: "ai", label: "AI", keys: ["unansweredReview", "aiStudio", "usage"] },
+  { id: "commercial", label: "Commercial & Sales", keys: ["subscriptionSettings", "pricingCalculator", "productCatalogue", "paymentLogs", "salesLeads", "salesIncentives", "adminSchoolOutreach", "salesDemo", "salesCollaterals"] },
+  { id: "settings", label: "Settings", keys: ["lessonCardStyle", "guideThemes", "adminChat"] },
+];
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
@@ -92,23 +106,64 @@ function Sidebar({
   const isAdmin = user?.role === "admin";
   const [avatar, setAvatar] = useState(user?.avatar || "");
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+  const [openAdminAreas, setOpenAdminAreas] = useState({});
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [adminSearch, setAdminSearch] = useState("");
+  const [adminTab, setAdminTab] = useState(() => new URLSearchParams(window.location.search).get("tab"));
   const fileRef = useRef(null);
   const cameraRef = useRef(null);
+  const sidebarRef = useRef(null);
+
+  useEffect(() => {
+    if (!isAdmin) return undefined;
+    const syncTab = () => setAdminTab(new URLSearchParams(window.location.search).get("tab"));
+    window.addEventListener("admin-tab-navigation", syncTab);
+    window.addEventListener("popstate", syncTab);
+    return () => {
+      window.removeEventListener("admin-tab-navigation", syncTab);
+      window.removeEventListener("popstate", syncTab);
+    };
+  }, [isAdmin]);
 
   // Mobile nav drawer: block page scroll behind it and let Escape close it.
   useEffect(() => {
     if (!mobileNavOpen) return undefined;
     const previousOverflow = document.body.style.overflow;
+    const opener = document.activeElement;
+    const sidebar = sidebarRef.current;
     document.body.style.overflow = "hidden";
+    const focusTimer = isAdmin ? window.setTimeout(() => {
+      sidebar?.querySelector(".mobile-close-btn")?.focus();
+    }, 300) : null;
     function handleKeyDown(e) {
       if (e.key === "Escape") setMobileNavOpen(false);
+      if (isAdmin && e.key === "Tab" && sidebar) {
+        const focusable = [...sidebar.querySelectorAll("button, input, select, textarea, a[href], [tabindex]")].filter(
+          (element) => !element.disabled && element.tabIndex >= 0 && element.getClientRects().length > 0
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!sidebar.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        } else if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener("keydown", handleKeyDown);
+      if (focusTimer !== null) window.clearTimeout(focusTimer);
+      if (isAdmin && opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
-  }, [mobileNavOpen, setMobileNavOpen]);
+  }, [mobileNavOpen, setMobileNavOpen, isAdmin]);
 
   async function saveAvatar(newAvatar) {
     setAvatar(newAvatar);
@@ -512,21 +567,40 @@ function Sidebar({
     return true;
   });
 
+  const currentTab = ADMIN_CONTROL_DESTINATIONS.find((item) => item.tab === adminTab)?.tab || "overview";
+  const activeAdminAreaId = activePage === "adminControl"
+    ? ADMIN_CONTROL_DESTINATIONS.find((item) => item.tab === currentTab)?.area
+    : ADMIN_AREAS.find((area) => area.keys.includes(activePage))?.id;
+
+  useEffect(() => {
+    if (isAdmin && activeAdminAreaId) {
+      setOpenAdminAreas((current) => ({ ...current, [activeAdminAreaId]: true }));
+    }
+  }, [isAdmin, activeAdminAreaId, activePage, currentTab]);
+
+  const searchQuery = adminSearch.trim().toLowerCase();
+  const adminSearchResults = isAdmin && searchQuery
+    ? [
+        ...visiblePages.filter((page) => page.key !== "adminControl" && page.label.toLowerCase().includes(searchQuery))
+          .map((page) => ({ ...page, icon: ADMIN_PAGE_ICONS[page.key] || page.icon })),
+        ...ADMIN_CONTROL_DESTINATIONS.filter((item) => item.label.toLowerCase().includes(searchQuery))
+          .map((item) => ({ key: "adminControl", label: item.label, icon: ADMIN_TAB_ICONS[item.tab], shortcut: item.tab })),
+      ]
+    : [];
+
   return (
     <>
     {mobileNavOpen && (
       <div
-        className="mobile-nav-backdrop"
+        className={`mobile-nav-backdrop${isAdmin ? " admin-nav-backdrop" : ""}`}
         aria-hidden="true"
         onClick={() => setMobileNavOpen(false)}
       />
     )}
     <aside
-      className={
-        mobileNavOpen
-          ? "sidebar premium-sidebar mobile-open"
-          : "sidebar premium-sidebar"
-      }
+      ref={sidebarRef}
+      id={isAdmin ? "admin-sidebar" : undefined}
+      className={`sidebar premium-sidebar${isAdmin ? " admin-sidebar" : ""}${mobileNavOpen ? " mobile-open" : ""}`}
     >
       <button
         className="mobile-close-btn"
@@ -540,8 +614,14 @@ function Sidebar({
         <img src={logo} alt="AI Tutor" className="brand-logo" />
 
         <div>
-          <p style={{ fontSize: "1.05rem", fontWeight: 700, lineHeight: 1.25, color: "#f1f5f9" }}>Your Personal Tutor</p>
-          <p style={{ fontSize: "0.82rem", fontWeight: 600, marginTop: 3, background: "linear-gradient(135deg,#6366f1,#10b981)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>AI Powered ✦</p>
+          {isAdmin ? (
+            <><p className="admin-brand-name">Likha Poha AI</p><p className="admin-brand-subtitle">Administration</p></>
+          ) : (
+            <>
+              <p style={{ fontSize: "1.05rem", fontWeight: 700, lineHeight: 1.25, color: "#f1f5f9" }}>Your Personal Tutor</p>
+              <p style={{ fontSize: "0.82rem", fontWeight: 600, marginTop: 3, background: "linear-gradient(135deg,#6366f1,#10b981)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>AI Powered ✦</p>
+            </>
+          )}
         </div>
       </div>
 
@@ -675,8 +755,102 @@ function Sidebar({
         </div>
       )}
 
+      {isAdmin && (
+        <label className="admin-search">
+          <span>Search navigation</span>
+          <input
+            type="search"
+            value={adminSearch}
+            onChange={(event) => setAdminSearch(event.target.value)}
+            placeholder="Search destinations"
+          />
+        </label>
+      )}
       <nav className="sidebar-nav" aria-label="Main navigation">
-        {(() => {
+        {isAdmin && searchQuery ? (
+          adminSearchResults.length ? adminSearchResults.map((page) => {
+            const Icon = page.icon;
+            return (
+              <div key={`${page.key}-${page.shortcut || "page"}`} className="sidebar-nav-item">
+                <button
+                  type="button"
+                  className={activePage === page.key && (!page.shortcut || currentTab === page.shortcut) ? "active" : ""}
+                  aria-current={activePage === page.key && (!page.shortcut || currentTab === page.shortcut) ? "page" : undefined}
+                  onClick={() => {
+                    if (page.shortcut) setActivePage(page.key, { tab: page.shortcut });
+                    else setActivePage(page.key);
+                    setMobileNavOpen(false);
+                  }}
+                >
+                  <span className="nav-icon"><Icon size={19} strokeWidth={2.4} /></span>
+                  <span>{page.label}</span>
+                </button>
+              </div>
+            );
+          }) : <p className="admin-search-empty">No destinations found.</p>
+        ) : isAdmin ? ADMIN_AREAS.map((area) => {
+          const isActiveArea = activeAdminAreaId === area.id;
+          const expanded = openAdminAreas[area.id] ?? isActiveArea;
+          return (
+            <section className="admin-nav-area" key={area.id}>
+              <button
+                type="button"
+                className="admin-nav-toggle"
+                aria-expanded={expanded}
+                aria-controls={`admin-nav-${area.id}`}
+                onClick={() => {
+                  setOpenAdminAreas((current) => ({
+                    ...current,
+                    [area.id]: !(current[area.id] ?? isActiveArea),
+                  }));
+                }}
+              >
+                <span>{area.label}</span>
+                <ChevronDown aria-hidden="true" size={16} className={expanded ? "admin-chevron expanded" : "admin-chevron"} />
+              </button>
+              <div id={`admin-nav-${area.id}`} hidden={!expanded}>
+                {ADMIN_CONTROL_DESTINATIONS.filter((item) => item.area === area.id).map((item) => {
+                  const Icon = ADMIN_TAB_ICONS[item.tab];
+                  return <div key={item.tab} className="sidebar-nav-item">
+                    <button
+                      type="button"
+                      className={activePage === "adminControl" && currentTab === item.tab ? "active" : ""}
+                      aria-current={activePage === "adminControl" && currentTab === item.tab ? "page" : undefined}
+                      onClick={() => {
+                        setActivePage("adminControl", { tab: item.tab });
+                        setMobileNavOpen(false);
+                      }}
+                    >
+                      <span className="nav-icon"><Icon size={19} strokeWidth={2.4} /></span>
+                      <span>{item.label}</span>
+                    </button>
+                  </div>;
+                })}
+                {area.keys.map((key) => {
+                  const page = visiblePages.find((item) => item.key === key);
+                  if (!page) return null;
+                  const Icon = ADMIN_PAGE_ICONS[page.key] || page.icon;
+                  return (
+                    <div key={key} className="sidebar-nav-item">
+                      <button
+                        type="button"
+                        className={isActiveArea && activePage === key ? "active" : ""}
+                        aria-current={isActiveArea && activePage === key ? "page" : undefined}
+                        onClick={() => {
+                          setActivePage(key);
+                          setMobileNavOpen(false);
+                        }}
+                      >
+                        <span className="nav-icon"><Icon size={19} strokeWidth={2.4} /></span>
+                        <span>{page.label}</span>
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        }) : (() => {
           // Group labels help both students and admin, who each have long
           // enough lists to benefit — teacher, sales, and parent still keep
           // the flat list they already rely on.
@@ -714,10 +888,40 @@ function Sidebar({
       </nav>
 
       <div className="sidebar-footer">
-        <button className="logout" onClick={onLogout}>
-          <LogOut size={18} strokeWidth={2.4} />
-          Logout
-        </button>
+        {isAdmin ? (
+          <div className="admin-account">
+            <button
+              type="button"
+              className="admin-account-toggle"
+              aria-expanded={accountOpen || activePage === "changePassword"}
+              aria-controls="admin-account-actions"
+              onClick={() => setAccountOpen((open) => !open)}
+            >
+              Account <ChevronDown aria-hidden="true" size={16} className={accountOpen || activePage === "changePassword" ? "admin-chevron expanded" : "admin-chevron"} />
+            </button>
+            <div id="admin-account-actions" hidden={!accountOpen && activePage !== "changePassword"}>
+              <button
+                type="button"
+                className={activePage === "changePassword" ? "active" : ""}
+                aria-current={activePage === "changePassword" ? "page" : undefined}
+                onClick={() => {
+                  setActivePage("changePassword");
+                  setMobileNavOpen(false);
+                }}
+              >
+                <KeyRound size={18} strokeWidth={2.4} /> Change Password
+              </button>
+              <button type="button" className="logout" onClick={onLogout}>
+                <LogOut size={18} strokeWidth={2.4} /> Logout
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button className="logout" onClick={onLogout}>
+            <LogOut size={18} strokeWidth={2.4} />
+            Logout
+          </button>
+        )}
       </div>
     </aside>
     </>
