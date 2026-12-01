@@ -174,8 +174,8 @@ class TestProvidersEndpoint:
 
     def test_save_provider_does_not_return_api_key(self, monkeypatch):
         """PATCH must never return the saved API key in response."""
-        import app.services.ai_studio_service as svc
-        monkeypatch.setattr(svc, "save_provider",
+        import app.routes.ai_studio as route_mod
+        monkeypatch.setattr(route_mod, "save_provider",
                             lambda pk, data, admin_id: {"success": True, "message": "Saved."})
         with TestClient(app) as client:
             resp = client.patch("/api/admin/ai-studio/providers/openai",
@@ -184,6 +184,17 @@ class TestProvidersEndpoint:
         assert resp.status_code == 200
         body = resp.text
         assert "sk-newsecretkey99" not in body
+
+    def test_failed_provider_save_returns_error_without_key(self, monkeypatch):
+        import app.services.ai_studio_service as svc
+        monkeypatch.setattr(svc, "_save_ai_settings", lambda updates: False)
+        with TestClient(app) as client:
+            resp = client.patch("/api/admin/ai-studio/providers/openai",
+                                json={"api_key": "synthetic-secret"},
+                                headers={"Authorization": "Bearer fake-admin"})
+        assert resp.status_code == 400
+        assert "partial" in resp.json()["detail"]
+        assert "synthetic-secret" not in resp.text
 
 
 class TestConnectionTest:

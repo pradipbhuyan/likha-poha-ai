@@ -68,6 +68,17 @@ describe("AdminSchoolOutreachPage", () => {
     });
   });
 
+  test("canceling the send confirmation does not call the API", async () => {
+    window.confirm.mockReturnValue(false);
+    render(<AdminSchoolOutreachPage />);
+    await screen.findByText("Pushpa Kumari Singh");
+    fireEvent.click(screen.getByLabelText("Select a@example.com"));
+    fireEvent.click(screen.getByText(/Send to Selected/));
+    expect(window.confirm).toHaveBeenCalledOnce();
+    expect(sendOutreachEmails).not.toHaveBeenCalled();
+    expect(screen.getByLabelText("Select a@example.com")).toBeChecked();
+  });
+
   test("toggling 'needs reminder' switches send type to reminder", async () => {
     render(<AdminSchoolOutreachPage />);
     await screen.findByText("Pushpa Kumari Singh");

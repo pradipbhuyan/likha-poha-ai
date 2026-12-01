@@ -49,12 +49,12 @@ test.describe("login — role routing", () => {
     await expect(page.getByRole("heading", { name: "Teacher Dashboard" })).toBeVisible();
   });
 
-  test("admin lands on Admin Control", async ({ page }) => {
+  test("admin lands on Admin Dashboard", async ({ page }) => {
     await mockSupabaseLogin(page, { profile: { role: "admin", username: "e2e.admin" } });
 
     await submitLogin(page, "admin@example.com", "correct-password");
 
-    await expect(page.getByRole("heading", { name: "Admin Control" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Admin Dashboard", exact: true })).toBeVisible();
   });
 });
 

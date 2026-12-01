@@ -50,13 +50,65 @@ const STUDENT_PAGE_ORDER = [
 ];
 
 describe("Sidebar role visibility", () => {
+  test("retains current admin destinations and their page keys", () => {
+    const destinations = [
+      ["Admin Dashboard", "adminControl", "overview"],
+      ["Product Bugs", "adminIssues"],
+      ["User Feedback", "adminFeedback"],
+      ["Tech Debt Backlog", "adminTechDebt"],
+      ["Cache & Question Bank", "cacheManagement"],
+      ["RAG Upload", "ragUpload"],
+      ["Syllabus Review", "syllabusReview"],
+      ["Lesson Repair", "lessonRepair"],
+      ["Lesson Experience", "lessonExperience"],
+      ["Lesson Card Style", "lessonCardStyle"],
+      ["AI Learning Review", "unansweredReview"],
+      ["Platform QA Center", "adminQACenter"],
+      ["Learning Simulation", "learningSimulation"],
+      ["Performance Tests", "performanceTests"],
+      ["AI Studio", "aiStudio"],
+      ["Likha Poha AI Guide", "guideThemes"],
+      ["Subscription Settings", "subscriptionSettings"],
+      ["Pricing Calculator", "pricingCalculator"],
+      ["Product Catalogue", "productCatalogue"],
+      ["Payment Logs", "paymentLogs"],
+      ["AI Usage", "usage"],
+      ["Lead Claims", "salesLeads"],
+      ["Sales Incentives", "salesIncentives"],
+      ["School Outreach", "adminSchoolOutreach"],
+      ["Product Demo", "salesDemo"],
+      ["Sales Collaterals", "salesCollaterals"],
+      ["Platform Chat", "adminChat"],
+      ["Exam Prep Center", "examPrep"],
+      ["Leaderboard", "leaderboard"],
+      ["Change Password", "changePassword"],
+    ];
+    const { setActivePage } = renderSidebar({ role: "admin", username: "Admin" });
+    const nav = screen.getByRole("navigation", { name: /main navigation/i });
+
+    for (const area of ["Overview", "Content & Learning", "Issues & Quality", "AI", "Commercial & Sales", "Settings"]) {
+      const button = within(nav).getByRole("button", { name: area, exact: true });
+      if (button.getAttribute("aria-expanded") === "false") fireEvent.click(button);
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Account", exact: true }));
+    for (const [label, key, tab] of destinations) {
+      fireEvent.click(screen.getByRole("button", { name: label, exact: true }));
+      if (tab) expect(setActivePage).toHaveBeenLastCalledWith(key, { tab });
+      else expect(setActivePage).toHaveBeenLastCalledWith(key);
+    }
+    expect(screen.getByRole("button", { name: "Logout" }).closest(".sidebar-footer")).not.toBeNull();
+  });
+
   test("hides student, parent, and teacher pages from admin navigation", () => {
     renderSidebar({
       role: "admin",
       username: "Pradip Admin",
     });
 
-    expect(screen.getByRole("button", { name: /admin control/i })).toBeInTheDocument();
+    for (const area of ["Overview", "Content & Learning", "Commercial & Sales", "Settings"]) {
+      fireEvent.click(screen.getByRole("button", { name: area, exact: true }));
+    }
+    expect(screen.getByRole("button", { name: /admin dashboard/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /rag upload/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /syllabus review/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /pricing calculator/i })).toBeInTheDocument();
@@ -167,11 +219,9 @@ describe("Sidebar information architecture (student)", () => {
   test("groups navigation for admin, using admin-specific sections", () => {
     renderSidebar({ role: "admin", username: "Pradip Admin" });
 
-    // Admin's own sections (added alongside the sidebar consolidation).
-    expect(screen.getByText("Overview", { exact: true })).toBeInTheDocument();
-    expect(screen.getByText("Content Pipeline", { exact: true })).toBeInTheDocument();
-    expect(screen.getByText("Quality & Testing", { exact: true })).toBeInTheDocument();
-    expect(screen.getByText("Sales", { exact: true })).toBeInTheDocument();
+    for (const area of ["Overview", "Users & Support", "Content & Learning", "Issues & Quality", "AI", "Commercial & Sales", "Settings"]) {
+      expect(screen.getByRole("button", { name: area, exact: true })).toHaveAttribute("aria-expanded", "false");
+    }
 
     // "Learn" only groups pages that are hidden for admin (Lessons, Ask Doubt),
     // so it should never render, even though groups are now on for this role.

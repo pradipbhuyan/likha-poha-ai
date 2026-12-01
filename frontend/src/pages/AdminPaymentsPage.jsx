@@ -105,19 +105,13 @@ export default function AdminPaymentsPage({ user }) {
     <div className="premium-page">
       {/* ── Header summary cards ── */}
       <section className="premium-section">
-        <div className="premium-header">
-          <p className="eyebrow">Revenue & Payments</p>
-          <h2>💳 Payment Logs</h2>
-          <p>All Razorpay transactions — successful and failed — with revenue analytics.</p>
-        </div>
-
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:16,marginBottom:8}}>
           {[
             {label:"This Month Revenue", value:`₹${(summary.monthly_revenue||0).toLocaleString("en-IN")}`, color:"#6c63ff"},
             {label:"Total Revenue", value:`₹${(summary.total_revenue||0).toLocaleString("en-IN")}`, color:"#22c55e"},
             {label:"Paid Users", value:summary.active_paid_users||0, color:"#3b82f6"},
-            {label:"Total Transactions", value:summary.total_transactions||0, color:"#f59e0b"},
-            {label:"Failed", value:summary.failed_transactions||0, color:"#ef4444"},
+            {label:"Successful Payments", value:summary.total_transactions||0, color:"#f59e0b"},
+            {label:"Failed Attempts", value:summary.failed_transactions||0, color:"#ef4444"},
           ].map(c => (
             <div key={c.label} className="premium-card" style={{textAlign:"center",padding:"18px 12px"}}>
               <div style={{fontSize:"1.6rem",fontWeight:800,color:c.color}}>{c.value}</div>

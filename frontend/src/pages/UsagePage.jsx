@@ -42,7 +42,6 @@ function UsagePage() {
       <section className="premium-section premium-usage-hero">
         <div className="premium-header">
           <p className="eyebrow">Admin Operations</p>
-          <h2>💸 AI Usage Dashboard</h2>
           <p>
             Monitor AI cost, tokens, image usage, feature consumption, and
             operational alerts across users.

@@ -19,6 +19,7 @@ export const ADMIN_ONLY_PAGES = new Set([
   "adminQACenter", "learningSimulation", "performanceTests", "aiStudio",
   "guideThemes", "subscriptionSettings", "pricingCalculator",
   "productCatalogue", "paymentLogs", "usage", "salesIncentives", "adminChat",
+  "adminSchoolOutreach",
 ]);
 
 export const STUDENT_ONLY_PAGES = new Set([

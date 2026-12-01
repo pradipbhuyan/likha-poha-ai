@@ -2,13 +2,13 @@
  * AdminSavedViews.jsx — Prebuilt admin saved views panel.
  * Props: accessToken
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const API = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 const STORAGE_KEY = "admin_saved_views_custom";
 
 function loadCustomViews() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+  try { const views = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); return Array.isArray(views) ? views : []; }
   catch { return []; }
 }
 
@@ -21,27 +21,48 @@ export default function AdminSavedViews({ accessToken }) {
   const [count, setCount]           = useState(0);
   const [page, setPage]             = useState(1);
   const [customViews, setCustomViews] = useState(loadCustomViews);
+  const [listError, setListError] = useState("");
+  const [listLoading, setListLoading] = useState(false);
+  const listRequest = useRef(0);
+  const viewRequest = useRef(0);
 
-  useEffect(() => {
-    if (!accessToken) return;
-    fetch(`${API}/api/admin/views`, { headers: { Authorization: `Bearer ${accessToken}` } })
-      .then(r => r.json())
-      .then(d => setViews(d.views || []))
-      .catch(() => {});
+  const loadViews = useCallback(async () => {
+    const id = ++listRequest.current;
+    setListLoading(true); setListError("");
+    try {
+      if (!accessToken) throw new Error("No access token.");
+      const response = await fetch(`${API}/api/admin/views`, { headers: { Authorization: `Bearer ${accessToken}` } });
+      const data = await response.json();
+      if (response.ok === false || data?.error || data?.success === false || !Array.isArray(data?.views)) throw new Error(data?.error || data?.detail || "Incomplete views response.");
+      if (id === listRequest.current) setViews(data.views);
+    } catch (e) {
+      if (id === listRequest.current) { setViews([]); setListError(e.message || "Unable to load views."); }
+    } finally {
+      if (id === listRequest.current) setListLoading(false);
+    }
   }, [accessToken]);
 
+  useEffect(() => {
+    const lists = listRequest, results = viewRequest;
+    loadViews();
+    return () => { lists.current++; results.current++; };
+  }, [loadViews]);
+
   async function runView(viewId, pg = 1) {
-    setLoading(true); setError(null); setPage(pg);
+    const id = ++viewRequest.current;
+    setLoading(true); setError(null); setPage(pg); setRows([]); setCount(0);
     try {
       const r = await fetch(`${API}/api/admin/views/${viewId}?page=${pg}&page_size=20`, {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       const d = await r.json();
-      setRows(d.rows || []);
-      setCount(d.count || 0);
-      if (d.error) setError(d.error);
-    } catch (e) { setError(e.message); }
-    setLoading(false);
+      if (r.ok === false || d?.error || d?.success === false || !Array.isArray(d?.rows) || d.rows.some(row => !row || typeof row !== "object" || Array.isArray(row))) throw new Error(d?.error || d?.detail || "Incomplete view response.");
+      if (id === viewRequest.current) { setRows(d.rows); setCount(d.count ?? null); }
+    } catch (e) {
+      if (id === viewRequest.current) setError(e.message || "Unable to load view.");
+    } finally {
+      if (id === viewRequest.current) setLoading(false);
+    }
   }
 
   function selectView(v) {
@@ -53,10 +74,13 @@ export default function AdminSavedViews({ accessToken }) {
   const CATEGORY_COLORS = { subscriptions: "#6366f1", teachers: "#10b981", families: "#f59e0b", payments: "#ef4444", users: "#0ea5e9", offers: "#8b5cf6" };
 
   return (
-    <div data-testid="admin-saved-views" style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: 16, minHeight: 400 }}>
+    <div data-testid="admin-saved-views" className="admin-saved-views" style={{ display: "grid", gap: 16, minHeight: 400 }}>
       {/* Sidebar */}
       <div style={{ borderRight: "1px solid var(--border, #e5e7eb)", paddingRight: 12 }}>
         <h4 style={{ margin: "0 0 10px", fontSize: ".88rem", fontWeight: 700 }}>Prebuilt Views</h4>
+        {listLoading && <p role="status">Loading views…</p>}
+        {listError && <div role="alert">Views unavailable: {listError} <button type="button" onClick={loadViews}>Retry views</button></div>}
+        {!listLoading && !listError && views.length === 0 && <p>No prebuilt views returned.</p>}
         {views.map(v => (
           <button key={v.id} onClick={() => selectView(v)}
             data-testid={`view-btn-${v.id}`}
@@ -103,19 +127,22 @@ export default function AdminSavedViews({ accessToken }) {
                 <p style={{ margin: "2px 0 0", fontSize: ".78rem", color: "var(--muted, #64748b)" }}>{selectedView.description}</p>
               </div>
               <div style={{ display: "flex", gap: 6 }}>
-                <span style={{ fontSize: ".78rem", color: "var(--muted, #64748b)", alignSelf: "center" }}>{count} row(s)</span>
+                <span style={{ fontSize: ".78rem", color: "var(--muted, #64748b)", alignSelf: "center" }}>{loading || error || count == null ? "Count unavailable" : `${count} row(s) on this page`}</span>
                 <button onClick={() => runView(selectedView.id, page)} disabled={loading}
                   style={{ padding: "4px 10px", fontSize: ".78rem", borderRadius: 6, border: "1px solid var(--border, #e5e7eb)", background: "var(--panel, #fff)", cursor: "pointer", fontFamily: "inherit", color: "#6366f1", fontWeight: 600 }}>
                   {loading ? "Loading…" : "↺ Refresh"}
                 </button>
               </div>
             </div>
-            {error && <div style={{ color: "#dc2626", fontSize: ".8rem", marginBottom: 8 }}>⚠ {error}</div>}
+            {error && <div role="alert" style={{ color: "#dc2626", fontSize: ".8rem", marginBottom: 8 }}>⚠ {error} <button type="button" onClick={() => runView(selectedView.id, page)}>Retry view</button></div>}
             {!loading && rows.length === 0 && !error && (
               <div style={{ color: "var(--muted, #64748b)", fontSize: ".85rem" }}>No results for this view.</div>
             )}
+            {!loading && !error && rows.length === 0 && page > 1 && (
+              <button type="button" onClick={() => runView(selectedView.id, page - 1)}>← Prev</button>
+            )}
             {rows.length > 0 && (
-              <div style={{ overflowX: "auto" }}>
+              <div role="region" aria-label={`${selectedView.label} results`} tabIndex={0} style={{ overflowX: "auto", minWidth: 0 }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: ".78rem" }}>
                   <thead>
                     <tr style={{ borderBottom: "1px solid var(--border, #e5e7eb)" }}>
@@ -127,9 +154,9 @@ export default function AdminSavedViews({ accessToken }) {
                   <tbody>
                     {rows.map((row, i) => (
                       <tr key={i} style={{ borderBottom: "1px solid var(--border, #f1f5f9)" }}>
-                        {Object.values(row).map((v, j) => (
-                          <td key={j} style={{ padding: "5px 8px", maxWidth: 160, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            {v === null || v === undefined ? "—" : String(v)}
+                        {Object.keys(rows[0]).map(key => (
+                          <td key={key} style={{ padding: "5px 8px", maxWidth: 240, overflowWrap: "anywhere" }}>
+                            {row[key] === null || row[key] === undefined ? "—" : String(row[key])}
                           </td>
                         ))}
                       </tr>

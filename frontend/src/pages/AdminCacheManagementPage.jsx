@@ -477,7 +477,6 @@ function AdminCacheManagementPage({ user }) {
       <section className="premium-section">
         <div className="premium-header">
           <p className="eyebrow">Phase 2 — Content Pre-Generation</p>
-          <h2>🗄️ Cache & Question Bank Management</h2>
           <p>
             Generate lessons and mock test questions once per grade and serve them
             instantly to all students at zero token cost. Run grade by grade and
@@ -518,7 +517,11 @@ function AdminCacheManagementPage({ user }) {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                 <h3 style={{ margin: 0 }}>{grade}</h3>
                 <div style={{ display: "flex", gap: 8 }}>
-                  <StatusBadge complete={lessons_complete} running={lessons_running} />
+                  {!hasContent && !lessons_complete && !lessons_running ? (
+                    <span className="status-pill" style={{ background: "#6b7280", color: "#fff" }}>No content available</span>
+                  ) : (
+                    <StatusBadge complete={lessons_complete} running={lessons_running} />
+                  )}
                   {expected_questions > 0 && (
                     <StatusBadge complete={questions_complete} running={questions_running} />
                   )}

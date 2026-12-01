@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveOrShareBlob } from "../utils/nativeSave";
 import {
   LayoutDashboard, UserCircle, Users, Link2, Tag,
@@ -10,14 +10,11 @@ import AdminLessonExperienceLabPage from "./AdminLessonExperienceLabPage";
 import "./AdminConsole.css";
 import AdminQuickActions from "../components/AdminQuickActions";
 import AdminRecentActivity from "../components/AdminRecentActivity";
-import AdminGlobalSearch from "../components/AdminGlobalSearch";
 import AdminFavorites, { usePinnedIds } from "../components/AdminFavorites";
-import AdminNotificationCenter from "../components/AdminNotificationCenter";
 import AdminBulkTools from "../components/AdminBulkTools";
 import AdminSavedViews from "../components/AdminSavedViews";
 import AdminAnalytics from "../components/AdminAnalytics";
-import AdminViewAsUser from "../components/AdminViewAsUser";
-import AdminSupportTools from "../components/AdminSupportTools";
+import AdminUsersSupportWorkspace from "../components/AdminUsersSupportWorkspace";
 import { GRADE_11_12_STREAMS, getSubjectsForStream, isStreamGrade } from "../utils/streamSubjects";
 import {
   getAdminFamilies,
@@ -28,8 +25,8 @@ import {
   assignTeacherStudent,
   deleteTeacherAssignment,
   updateChildAccess,
+  updateChildStatus,
   updateChildLimits,
-  getEgressHealth,
   deleteUser,
   getAiSettings,
   testAskDoubtModel,
@@ -121,21 +118,43 @@ function subjectListToText(subjects) {
   return Array.isArray(subjects) ? subjects.join(", ") : subjects || "";
 }
 
-function AdminControlPage({ user }) {
+function formatSubscriptionExpiry(value) {
+  if (!value) return "No expiry recorded";
+  const text = String(value);
+  if (!/(?:Z|[+-]\d{2}:\d{2})$/i.test(text)) return text;
+  const date = new Date(text);
+  if (Number.isNaN(date.getTime())) return text;
+  return `${date.toLocaleString("en-GB", { timeZone: "UTC", dateStyle: "medium", timeStyle: "medium" })} UTC (${text})`;
+}
+
+const ADMIN_TABS = [
+  { key: "overview",     label: "Overview",          Icon: LayoutDashboard },
+  { key: "accounts",     label: "Accounts",          Icon: UserCircle },
+  { key: "families",     label: "Families & Access", Icon: Users },
+  { key: "associations", label: "Associations",      Icon: Link2 },
+  { key: "offers",       label: "Offers",            Icon: Tag },
+  { key: "ai",           label: "AI & Settings",     Icon: Settings2 },
+  { key: "operations",   label: "Operations",        Icon: Monitor },
+  { key: "bulk",         label: "Bulk Tools",        Icon: Zap },
+  { key: "analytics",    label: "Analytics",         Icon: BarChart2 },
+  { key: "support",      label: "Support and Approval", Icon: LifeBuoy },
+  { key: "lessonlab",    label: "Lesson Lab",        Icon: FlaskConical },
+];
+const VALID_TAB_KEYS = new Set([...ADMIN_TABS.map((tab) => tab.key), "logging"]);
+
+function AdminControlPage({ user, onNavigateTab }) {
   /** Admin operations page for managing families, access, subscriptions, and AI limits. */
   const [families, setFamilies] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [egressHealth, setEgressHealth] = useState(null);
-
-  // Load egress health on mount (non-blocking — shown as a top banner)
-  useEffect(() => {
-    if (!user?.accessToken) return;
-    getEgressHealth(user.accessToken)
-      .then(data => { if (data) setEgressHealth(data); })
-      .catch(() => {});
-  }, [user?.accessToken]);
+  const [familyReadError, setFamilyReadError] = useState("");
+  const familyReadSequence = useRef(0);
+  const statusSaveLocks = useRef(new Set());
+  const [accountQuery, setAccountQuery] = useState("");
+  const [familyQuery, setFamilyQuery] = useState("");
+  const [offerQuery, setOfferQuery] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [analyticsDays, setAnalyticsDays] = useState(30);
 
   // ---- AI Settings state ----
   const [aiEnabled, setAiEnabled] = useState(true);
@@ -163,6 +182,7 @@ function AdminControlPage({ user }) {
   const [newOllamaCloudKey, setNewOllamaCloudKey] = useState("");
   const [newSambanovaKey, setNewSambanovaKey] = useState("");
   const [aiSettingsLoading, setAiSettingsLoading] = useState(true);
+  const [aiSettingsReadError, setAiSettingsReadError] = useState("");
   const [aiSettingsSaving, setAiSettingsSaving] = useState(false);
   const [aiSettingsMessage, setAiSettingsMessage] = useState("");
   const [aiSettingsError, setAiSettingsError] = useState("");
@@ -175,7 +195,11 @@ function AdminControlPage({ user }) {
   const [loggingEnabled, setLoggingEnabled] = useState(true);
   const [logLevel, setLogLevel] = useState("INFO");
   const [loggingLoading, setLoggingLoading] = useState(true);
+  const [loggingSaving, setLoggingSaving] = useState(false);
+  const [loggingReadError, setLoggingReadError] = useState("");
+  const [loggingSaveError, setLoggingSaveError] = useState("");
   const [loggingMsg, setLoggingMsg] = useState("");
+  const loggingSaveLock = useRef(false);
 
   const [parentForm, setParentForm] = useState({
     email: "",
@@ -208,6 +232,14 @@ function AdminControlPage({ user }) {
 
   const [offerCodes, setOfferCodes] = useState([]);
   const [offerCodesLoading, setOfferCodesLoading] = useState(false);
+  const [offerReadErrors, setOfferReadErrors] = useState({});
+  const offerReadSequence = useRef(0);
+  const enrollmentReadSequence = useRef(0);
+  const influencerReadSequence = useRef(0);
+  const offerMutationLock = useRef(false);
+  const [offerMutation, setOfferMutation] = useState("");
+  const [offerCreateUncertain, setOfferCreateUncertain] = useState(false);
+  const [offerRecoveryRefreshed, setOfferRecoveryRefreshed] = useState(false);
   // Default valid_until = 30 days from now at 23:59 in local datetime-local format
   const defaultValidUntil = (() => {
     const d = new Date();
@@ -237,30 +269,49 @@ function AdminControlPage({ user }) {
   const [regenMsg, setRegenMsg] = useState("");
   const [enrollments, setEnrollments] = useState([]);
   const [enrollmentsLoading, setEnrollmentsLoading] = useState(false);
+  const [enrollmentExportError, setEnrollmentExportError] = useState("");
   const [expandedCode, setExpandedCode] = useState(null);
 
   const [childForms, setChildForms] = useState({});
   const [assignmentForms, setAssignmentForms] = useState({});
+  const [teacherRosterQuery, setTeacherRosterQuery] = useState("");
   // Stores { [parentId]: { email, password, username } } after child is created
   // so admin can show credentials to parent and next-step instructions.
   const [createdChildren, setCreatedChildren] = useState({});
 
-  async function loadFamilies() {
+  async function loadFamilies({ requireFresh = false } = {}) {
     /** Fetch all families with their parents and children for admin editing. */
+    const request = ++familyReadSequence.current;
     try {
       const data = await getAdminFamilies(user.accessToken);
-      setFamilies(data.families || []);
+      if (!data || data.success === false || !Array.isArray(data.families)) {
+        throw new Error("Incomplete family response.");
+      }
+      if (request !== familyReadSequence.current) {
+        if (requireFresh) throw new Error("Family read was superseded.");
+        return;
+      }
+      setFamilies(data.families);
+      setFamilyReadError("");
+      return data.families;
     } catch (err) {
+      if (request !== familyReadSequence.current) {
+        if (requireFresh) throw err;
+        return;
+      }
       console.error(err);
+      setFamilyReadError("Unable to load accounts and families. Previously loaded data may be stale.");
       setError("Unable to load admin control data.");
+      if (requireFresh) throw err;
     } finally {
-      setLoading(false);
+      if (request === familyReadSequence.current) setLoading(false);
     }
   }
 
   async function loadAiSettings() {
     /** Fetch current AI master switch state and key prefix from the backend. */
     setAiSettingsLoading(true);
+    setAiSettingsReadError("");
     try {
       const data = await getAiSettings(user.accessToken);
       setAiEnabled(data.api_enabled ?? true);
@@ -282,6 +333,7 @@ function AdminControlPage({ user }) {
       setOllamaCloudModel(data.ollama_cloud_model || "gemma3:4b");
     } catch (err) {
       console.error(err);
+      setAiSettingsReadError(err.message || "Unable to load AI settings.");
     } finally {
       setAiSettingsLoading(false);
     }
@@ -383,22 +435,6 @@ function AdminControlPage({ user }) {
   // ── Favorites / pinned actions shared between QuickActions + Favorites ─────
   const { pinnedIds, togglePin } = usePinnedIds();
 
-  // ── Tab definitions (kept outside useState so it can validate URL params) ──
-  const ADMIN_TABS = [
-    { key: "overview",     label: "Overview",          Icon: LayoutDashboard },
-    { key: "accounts",     label: "Accounts",          Icon: UserCircle },
-    { key: "families",     label: "Families & Access", Icon: Users },
-    { key: "associations", label: "Associations",      Icon: Link2 },
-    { key: "offers",       label: "Offers",            Icon: Tag },
-    { key: "ai",           label: "AI & Settings",     Icon: Settings2 },
-    { key: "operations",   label: "Operations",        Icon: Monitor },
-    { key: "bulk",         label: "Bulk Tools",        Icon: Zap },
-    { key: "analytics",    label: "Analytics",         Icon: BarChart2 },
-    { key: "support",      label: "Support and Approval", Icon: LifeBuoy },
-    { key: "lessonlab",    label: "Lesson Lab",        Icon: FlaskConical },
-  ];
-  const VALID_TAB_KEYS = new Set(ADMIN_TABS.map((t) => t.key));
-
   // ── Tab state (moved before early return to satisfy Rules of Hooks) ────────
   const [activeTab, setActiveTab] = useState(() => {
     try {
@@ -410,13 +446,31 @@ function AdminControlPage({ user }) {
   });
   const handleTabChange = (tab) => {
     if (!VALID_TAB_KEYS.has(tab)) return;   // ignore invalid tab keys
+    if (onNavigateTab) {
+      onNavigateTab(tab);
+      return;
+    }
     setActiveTab(tab);
     try {
       const u = new URL(window.location.href);
       u.searchParams.set("tab", tab);
       window.history.replaceState({}, "", u.toString());
+      window.dispatchEvent(new Event("admin-tab-navigation"));
     } catch { /* ignore */ }
   };
+
+  useEffect(() => {
+    function syncTabFromUrl() {
+      const tab = new URLSearchParams(window.location.search).get("tab") || "overview";
+      setActiveTab(VALID_TAB_KEYS.has(tab) ? tab : "overview");
+    }
+    window.addEventListener("admin-tab-navigation", syncTabFromUrl);
+    window.addEventListener("popstate", syncTabFromUrl);
+    return () => {
+      window.removeEventListener("admin-tab-navigation", syncTabFromUrl);
+      window.removeEventListener("popstate", syncTabFromUrl);
+    };
+  }, []);
 
   useEffect(() => {
     if (user?.accessToken) {
@@ -549,49 +603,99 @@ function AdminControlPage({ user }) {
   }
 
   async function loadOfferCodes() {
+    const request = ++offerReadSequence.current;
     setOfferCodesLoading(true);
     try {
       const data = await listOfferCodes(user.accessToken);
-      setOfferCodes(data.offer_codes || []);
-    } catch {
-      // offer_codes table may not exist yet — silently ignore
+      if (request !== offerReadSequence.current) return;
+      if (data?.success === false || !Array.isArray(data?.offer_codes) || data.offer_codes.some(offer =>
+        !offer || typeof offer !== "object" || Array.isArray(offer) ||
+        typeof offer.id !== "string" || !offer.id.trim() || typeof offer.code !== "string" || !offer.code.trim()
+      )) throw new Error(data?.error || "Offer list response is incomplete.");
+      setOfferCodes(data.offer_codes);
+      setOfferReadErrors(prev => ({ ...prev, codes: "" }));
+      return true;
+    } catch (err) {
+      if (request === offerReadSequence.current) setOfferReadErrors(prev => ({ ...prev, codes: err.message || "Unable to load offer codes." }));
+      return false;
     } finally {
-      setOfferCodesLoading(false);
+      if (request === offerReadSequence.current) setOfferCodesLoading(false);
     }
   }
 
   async function loadEnrollments() {
+    const request = ++enrollmentReadSequence.current;
     setEnrollmentsLoading(true);
     try {
       const data = await getOfferCodeEnrollments(user.accessToken);
-      setEnrollments(data.codes || []);
-    } catch { /* silently ignore */ }
-    finally { setEnrollmentsLoading(false); }
+      if (data?.success === false || !Array.isArray(data?.codes) || data.codes.some(code =>
+        !code || typeof code !== "object" || Array.isArray(code) ||
+        typeof code.id !== "string" || !code.id.trim() || typeof code.code !== "string" || !code.code.trim()
+      )) throw new Error(data?.error || "Enrollment response is incomplete.");
+      if (request === enrollmentReadSequence.current) {
+        setEnrollments(data.codes);
+        setOfferReadErrors(prev => ({ ...prev, enrollments: "" }));
+      }
+    } catch (err) {
+      if (request === enrollmentReadSequence.current) setOfferReadErrors(prev => ({ ...prev, enrollments: err.message || "Unable to load enrollments." }));
+    } finally {
+      if (request === enrollmentReadSequence.current) setEnrollmentsLoading(false);
+    }
   }
 
   async function loadInfluencers() {
+    const request = ++influencerReadSequence.current;
     setInfluencerLoading(true);
     try {
       const data = await getInfluencerSummary(user.accessToken);
-      setInfluencers(data.influencers || []);
-    } catch { /* table may not exist yet */ }
-    finally { setInfluencerLoading(false); }
+      if (data?.success === false || !Array.isArray(data?.influencers) || data.influencers.some(influencer =>
+        !influencer || typeof influencer !== "object" || Array.isArray(influencer) ||
+        typeof influencer.influencer_name !== "string" || !influencer.influencer_name.trim() ||
+        (influencer.incentive_paid != null && typeof influencer.incentive_paid !== "boolean") || !Array.isArray(influencer.codes) ||
+        influencer.codes.some(code => !code || typeof code !== "object" || Array.isArray(code) || typeof code.id !== "string" || !code.id.trim() || typeof code.code !== "string" || !code.code.trim() || (code.incentive_paid != null && typeof code.incentive_paid !== "boolean"))
+      )) throw new Error(data?.error || "Incentive response is incomplete.");
+      if (request === influencerReadSequence.current) {
+        setInfluencers(data.influencers);
+        setOfferReadErrors(prev => ({ ...prev, influencers: "" }));
+      }
+    } catch (err) {
+      if (request === influencerReadSequence.current) setOfferReadErrors(prev => ({ ...prev, influencers: err.message || "Unable to load incentives." }));
+    } finally {
+      if (request === influencerReadSequence.current) setInfluencerLoading(false);
+    }
+  }
+
+  function beginOfferMutation(label) {
+    if (offerMutationLock.current) return false;
+    offerMutationLock.current = true;
+    setOfferMutation(label);
+    return true;
+  }
+
+  function endOfferMutation() {
+    offerMutationLock.current = false;
+    setOfferMutation("");
   }
 
   async function handleMarkPaid(codeId) {
+    if (!beginOfferMutation("Updating incentive")) return;
     try {
-      await markInfluencerIncentivePaid(codeId, user.accessToken);
+      const data = await markInfluencerIncentivePaid(codeId, user.accessToken);
+      if (!data || data.success === false || !data.offer_code) throw new Error(data?.error || "Incentive update response is incomplete.");
       setInfluencerMsg("✅ Incentive marked as paid.");
       await loadInfluencers();
       await loadOfferCodes();
-    } catch (err) { setInfluencerMsg(err.message || "Failed."); }
+    } catch (err) { setInfluencerMsg(`${err.message || "Failed."} Refresh and check the incentive before retrying; the outcome may be unknown.`); }
+    finally { endOfferMutation(); }
   }
 
   async function handleCreateOfferCode(e) {
     e.preventDefault();
+    if (offerMutationLock.current || offerCreateUncertain) return;
     setOfferMsg("");
     setOfferErr("");
     if (!offerForm.valid_until) { setOfferErr("Valid Until date is required."); return; }
+    if (!beginOfferMutation("Creating offer")) return;
     try {
       const data = await createOfferCode({
         description: offerForm.description,
@@ -603,23 +707,28 @@ function AdminControlPage({ user }) {
         discount_percent: Number(offerForm.discount_percent) || 0,
         incentive_inr: Number(offerForm.incentive_inr) || 0,
       }, user.accessToken);
-      setOfferMsg(`✅ Code created: ${data.offer_code?.code || "—"}`);
+      if (!data || data.success === false || !data.offer_code?.code) throw new Error(data?.error || "Create response is incomplete.");
+      setOfferMsg(`✅ Code created: ${data.offer_code.code}`);
       // Reset with a fresh default date (30 days from now)
       const freshDate = (() => {
         const d = new Date(); d.setDate(d.getDate() + 30); d.setHours(23, 59, 0, 0);
         const pad = (n) => String(n).padStart(2, "0");
         return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
       })();
-      setOfferForm({ description: "", valid_until: freshDate, max_uses: 100, influencer_name: "", influencer_email: "", code_type: "free_trial", discount_percent: 0, incentive_inr: 0 });
-      await loadOfferCodes();
-      await loadInfluencers();
+      setOfferForm(current => current === offerForm ? { description: "", valid_until: freshDate, max_uses: 100, influencer_name: "", influencer_email: "", code_type: "free_trial", discount_percent: 0, incentive_inr: 0 } : current);
+      await Promise.all([loadOfferCodes(), loadInfluencers(), loadEnrollments()]);
     } catch (err) {
-      setOfferErr(err.message || "Unable to create offer code.");
+      setOfferErr(`${err.message || "Unable to create offer code."} The outcome may be unknown. Refresh and inspect the offer list before creating another code. The list may be incomplete and cannot guarantee that retrying will not create a duplicate.`);
+      setOfferCreateUncertain(true);
+      setOfferRecoveryRefreshed(false);
+    } finally {
+      endOfferMutation();
     }
   }
 
   async function handleRegenPromoImages(offerCode, validUntil) {
     /** Regenerate all WhatsApp promo images with the offer code and re-upload to Supabase. */
+    if (!beginOfferMutation("Regenerating images")) return;
     setRegenLoading(true);
     setRegenMsg("");
     try {
@@ -627,12 +736,16 @@ function AdminControlPage({ user }) {
         { offer_code: offerCode, valid_until: validUntil },
         user.accessToken
       );
-      setRegenMsg(`✅ ${data.uploaded} images regenerated and uploaded to Supabase (code: ${data.offer_code})`);
+      if (!data || data.success === false || !Number.isFinite(data.uploaded) || !Array.isArray(data.errors)) throw new Error(data?.error || "Image regeneration response is incomplete.");
+      setRegenMsg(data.errors.length
+        ? `❌ ${data.uploaded} images uploaded; ${data.errors.length} failed. Check the images before retrying.`
+        : `✅ ${data.uploaded} images regenerated and uploaded to Supabase (code: ${data.offer_code})`);
       await loadOfferCodes();
     } catch (err) {
       setRegenMsg(`❌ ${err.message}`);
     } finally {
       setRegenLoading(false);
+      endOfferMutation();
     }
   }
 
@@ -643,42 +756,46 @@ function AdminControlPage({ user }) {
 
   async function handleExtendValidity(codeId) {
     if (!extendDate) { setExtendErr("Please pick a new expiry date."); return; }
+    if (!beginOfferMutation("Extending validity")) return;
     setExtendErr("");
     try {
       // Convert local datetime-local value to ISO string
       const isoDate = new Date(extendDate).toISOString();
-      await extendOfferCodeValidity(codeId, isoDate, user.accessToken);
-      setExtendingCodeId(null);
-      setExtendDate("");
-      // Refresh offer codes list — the updated valid_until is visible immediately
-      const data = await listOfferCodes(user.accessToken);
-      setOfferCodes(data.offer_codes || []);
-      setOfferMsg("✅ Validity extended. All existing redemptions updated.");
+      const data = await extendOfferCodeValidity(codeId, isoDate, user.accessToken);
+      if (!data || data.success === false || data.code_id !== codeId || !Number.isFinite(data.redemptions_updated)) throw new Error(data?.error || "Validity update response is incomplete.");
+      setExtendingCodeId(current => current === codeId ? null : current);
+      setExtendDate(current => current === extendDate ? "" : current);
+      setOfferMsg(`✅ Validity updated. Server reported ${data.redemptions_updated} redemption(s) updated; verify the results.`);
+      await Promise.all([loadOfferCodes(), loadEnrollments()]);
     } catch (err) {
-      setExtendErr(err.message || "Failed to extend validity.");
-    }
+      setExtendErr(`${err.message || "Failed to extend validity."} Refresh and check the code before retrying; the outcome may be unknown.`);
+    } finally { endOfferMutation(); }
   }
 
   async function handleDeactivateOfferCode(codeId) {
-    if (!window.confirm("Deactivate this offer code? Users with existing redemptions keep their access.")) return;
+    if (offerMutationLock.current || !window.confirm("Deactivate this offer code? Users with existing redemptions keep their access.")) return;
+    if (!beginOfferMutation("Deactivating offer")) return;
     try {
-      await deactivateOfferCode(codeId, user.accessToken);
-      await loadOfferCodes();
+      const data = await deactivateOfferCode(codeId, user.accessToken);
+      if (!data || data.success === false || !data.offer_code) throw new Error(data?.error || "Deactivation response is incomplete.");
+      await Promise.all([loadOfferCodes(), loadEnrollments()]);
       setOfferMsg("✅ Offer code deactivated.");
     } catch (err) {
-      setOfferErr(err.message || "Unable to deactivate.");
-    }
+      setOfferErr(`${err.message || "Unable to deactivate."} Refresh and check the code before retrying; the outcome may be unknown.`);
+    } finally { endOfferMutation(); }
   }
 
   async function handleReactivateOfferCode(codeId) {
-    if (!window.confirm("Reactivate this offer code? It will accept new redemptions again.")) return;
+    if (offerMutationLock.current || !window.confirm("Reactivate this offer code? It will accept new redemptions again.")) return;
+    if (!beginOfferMutation("Reactivating offer")) return;
     try {
-      await reactivateOfferCode(codeId, user.accessToken);
-      await loadOfferCodes();
+      const data = await reactivateOfferCode(codeId, user.accessToken);
+      if (!data || data.success === false || !data.offer_code) throw new Error(data?.error || "Reactivation response is incomplete.");
+      await Promise.all([loadOfferCodes(), loadEnrollments()]);
       setOfferMsg("✅ Offer code reactivated.");
     } catch (err) {
-      setOfferErr(err.message || "Unable to reactivate.");
-    }
+      setOfferErr(`${err.message || "Unable to reactivate."} Refresh and check the code before retrying; the outcome may be unknown.`);
+    } finally { endOfferMutation(); }
   }
 
   async function handleCreateTeacher(e) {
@@ -780,100 +897,85 @@ function AdminControlPage({ user }) {
     }
   }
 
-  async function suspendChild(child) {
-    /** Mark a child account as suspended using the same plan-saving path. */
-    const updatedChild = {
-      ...child,
-      account_status: "suspended",
-    };
-  
-    await savePlan(updatedChild);
-  }
-  
-  async function reactivateChild(child) {
-    /** Restore a suspended child account to active status. */
-    const updatedChild = {
-      ...child,
-      account_status: "active",
-    };
-  
-    await savePlan(updatedChild);
-  }
-
-  async function savePlan(child) {
-    /** Save both subscription access and token limits so plan changes stay consistent. */
+  async function saveChildStatus(child, status) {
+    if (statusSaveLocks.current.has(child.id)) return;
+    statusSaveLocks.current.add(child.id);
     setMessage("");
     setError("");
-  
     try {
-      await updateChildAccess(
-        child.id,
-        {
-          access_cbse: !!child.access_cbse,
-          subscription_plan: child.subscription_plan || "free",
-          account_status: child.account_status || "active",
-          grade: child.grade || "Grade 9",
-          ai_model_preference: child.ai_model_preference || "default",
-          cbse_subjects: getChildCbseSubjects(child),
-        },
-        user.accessToken
-      );
-  
-      await updateChildLimits(
-        child.id,
-        {
-          daily_token_limit: normalizeTokenLimit(child.daily_token_limit),
-          monthly_token_limit: normalizeTokenLimit(child.monthly_token_limit),
-        },
-        user.accessToken
-      );
-  
-      await loadFamilies();
-      setMessage(`Plan saved for ${child.username}.`);
+      const result = await updateChildStatus(child.id, status, user.accessToken);
+      if (!result || result.success !== true) throw new Error("Status update was not acknowledged.");
+      const data = await getAdminFamilies(user.accessToken);
+      if (data?.success !== true || !Array.isArray(data.families)) {
+        throw new Error("Family readback was incomplete.");
+      }
+      const persisted = data.families.flatMap((family) => family.children || [])
+        .find((item) => item.id === child.id);
+      if (!persisted || persisted.account_status !== status) {
+        throw new Error("Persisted status did not match.");
+      }
+      setFamilies((current) => current.map((family) => ({
+        ...family,
+        children: (family.children || []).map((item) =>
+          item.id === child.id ? { ...item, account_status: status } : item
+        ),
+      })));
+      setMessage(`Status updated for ${child.username}.`);
     } catch (err) {
       console.error(err);
-      setError("Unable to save plan.");
+      setError("Unable to confirm status change. Reload and verify before retrying.");
+    } finally {
+      statusSaveLocks.current.delete(child.id);
     }
   }
 
+  async function suspendChild(child) {
+    await saveChildStatus(child, "suspended");
+  }
+
+  async function reactivateChild(child) {
+    await saveChildStatus(child, "active");
+  }
+
   async function saveAll(child) {
-    /**
-     * Save all child settings in one click: plan, access flags, AI model,
-     * board, grade, status, token limits, and CBSE subject access.
-     * Replaces the three separate Save Plan / Save Access / Save Limits buttons.
-     */
+    if (statusSaveLocks.current.has(child.id)) return;
+    statusSaveLocks.current.add(child.id);
     setMessage("");
     setError("");
-
+    const access = {
+      access_cbse: !!child.access_cbse,
+      subscription_plan: child.subscription_plan || "free",
+      account_status: child.account_status || "active",
+      grade: child.grade || "Grade 9",
+      board: child.board || "CBSE",
+      ai_model_preference: child.ai_model_preference || "default",
+      cbse_subjects: getChildCbseSubjects(child),
+    };
+    const limits = {
+      daily_token_limit: normalizeTokenLimit(child.daily_token_limit),
+      monthly_token_limit: normalizeTokenLimit(child.monthly_token_limit),
+    };
     try {
-      await updateChildAccess(
-        child.id,
-        {
-          access_cbse: !!child.access_cbse,
-          subscription_plan: child.subscription_plan || "free",
-          account_status: child.account_status || "active",
-          grade: child.grade || "Grade 9",
-          board: child.board || "CBSE",
-          ai_model_preference: child.ai_model_preference || "default",
-          cbse_subjects: getChildCbseSubjects(child),
-        },
-        user.accessToken
+      const accessResult = await updateChildAccess(child.id, access, user.accessToken);
+      if (accessResult?.success !== true) throw new Error("Access update was not acknowledged.");
+      const limitsResult = await updateChildLimits(child.id, limits, user.accessToken);
+      if (limitsResult?.success !== true) throw new Error("Limits update was not acknowledged.");
+      const data = await getAdminFamilies(user.accessToken);
+      if (data?.success !== true || !Array.isArray(data.families)) throw new Error("Incomplete readback.");
+      const persisted = data.families.flatMap((family) => family.children || [])
+        .find((item) => item.id === child.id);
+      const fieldsMatch = persisted && Object.entries({ ...access, ...limits }).every(([key, value]) =>
+        Array.isArray(value)
+          ? Array.isArray(persisted[key]) && JSON.stringify(persisted[key]) === JSON.stringify(value)
+          : persisted[key] === value
       );
-
-      await updateChildLimits(
-        child.id,
-        {
-          daily_token_limit: normalizeTokenLimit(child.daily_token_limit),
-          monthly_token_limit: normalizeTokenLimit(child.monthly_token_limit),
-        },
-        user.accessToken
-      );
-
-      await loadFamilies();
+      if (!fieldsMatch) throw new Error("Saved values could not be reconciled.");
       setMessage(`✅ All changes saved for ${child.username}.`);
     } catch (err) {
       console.error(err);
-      setError(`Unable to save changes for ${child.username}.`);
+      setError(`Unable to save changes for ${child.username}. Some changes may have been applied. Reload and verify before retrying.`);
+    } finally {
+      statusSaveLocks.current.delete(child.id);
     }
   }
 
@@ -1065,25 +1167,44 @@ function AdminControlPage({ user }) {
 
   async function loadLoggingSettings() {
     setLoggingLoading(true);
+    setLoggingReadError("");
+    setLoggingMsg("");
     try {
       const data = await authFetch("/api/admin-control/logging-settings");
-      setLoggingEnabled(data.logging_enabled ?? true);
-      setLogLevel(data.log_level || "INFO");
-    } catch { /* silently ignore */ }
-    finally { setLoggingLoading(false); }
+      if (data?.success !== true || typeof data.logging_enabled !== "boolean" || typeof data.log_level !== "string" || !data.log_level) {
+        throw new Error(data?.error || data?.detail || "Incomplete logging settings response.");
+      }
+      setLoggingEnabled(data.logging_enabled);
+      setLogLevel(data.log_level);
+      setLoggingSaveError("");
+    } catch (err) {
+      setLoggingReadError(err.message || "Unable to load logging settings.");
+    } finally { setLoggingLoading(false); }
   }
 
   async function saveLoggingSettings(enabled, level) {
+    if (loggingSaveLock.current) return;
+    loggingSaveLock.current = true;
+    setLoggingSaving(true);
     setLoggingMsg("");
+    setLoggingSaveError("");
     try {
       const data = await authFetch("/api/admin-control/logging-settings", {
         method: "POST",
         body: JSON.stringify({ logging_enabled: enabled, log_level: level }),
       });
-      setLoggingEnabled(data.logging_enabled ?? enabled);
-      setLogLevel(data.log_level || level);
+      if (data?.success !== true || typeof data.logging_enabled !== "boolean" || typeof data.log_level !== "string" || !data.log_level) {
+        throw new Error(data?.error || data?.detail || "Incomplete logging settings response.");
+      }
+      setLoggingEnabled(data.logging_enabled);
+      setLogLevel(data.log_level);
       setLoggingMsg(data.message || (enabled ? "Logging enabled." : "Logging disabled."));
-    } catch (err) { setLoggingMsg(err.message || "Failed to save."); }
+    } catch (err) {
+      setLoggingSaveError(err.message || "Unable to save logging settings.");
+    } finally {
+      loggingSaveLock.current = false;
+      setLoggingSaving(false);
+    }
   }
 
   // Load offer codes, influencer summary, and enrollments on mount
@@ -1092,7 +1213,7 @@ function AdminControlPage({ user }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.accessToken]);
 
-  if (loading) return <p>Loading admin control...</p>;
+  if (loading && ["overview", "accounts", "families", "associations", "bulk"].includes(activeTab)) return <p>Loading admin control...</p>;
 
   // ---- AI Settings panel (rendered at top of page) ----
   const aiSettingsPanel = (
@@ -1105,6 +1226,11 @@ function AdminControlPage({ user }) {
 
       {aiSettingsLoading ? (
         <p>Loading AI settings…</p>
+      ) : aiSettingsReadError ? (
+        <div className="error-box" role="alert">
+          Unable to load AI settings: {aiSettingsReadError}{" "}
+          <button type="button" onClick={loadAiSettings}>Retry AI settings</button>
+        </div>
       ) : (
         <div className="premium-card" style={{ maxWidth: 620 }}>
           {/* Master switch */}
@@ -1534,8 +1660,25 @@ function AdminControlPage({ user }) {
   );
 
   const allTeachers = families.flatMap((family) => family.teachers || []);
+  const teacherSearch = teacherRosterQuery.trim().toLowerCase();
+  const visibleTeachers = allTeachers.filter((teacher) =>
+    [teacher.username, teacher.email, teacher.account_status, teacher.teacher_profile?.school_name]
+      .some((value) => String(value || "").toLowerCase().includes(teacherSearch))
+  );
   const allStudents = families.flatMap((family) => family.children || []);
   const allParents = families.flatMap((family) => family.parents || []);
+  const matches = (values, query) => values.some(value => String(value ?? "").toLowerCase().includes(query.trim().toLowerCase()));
+  const accountResults = [
+    ...allStudents.map(record => ({ role: "Student", record })),
+    ...allParents.map(record => ({ role: "Parent", record })),
+    ...allTeachers.map(record => ({ role: "Teacher", record })),
+  ].filter(({ record }) => matches([record.username, record.email], accountQuery));
+  const visibleFamilies = families.filter(family =>
+    matches([getFamilyDisplayName(family), family.family_id, ...(family.parents || []).flatMap(person => [person.username, person.email]), ...(family.children || []).flatMap(person => [person.username, person.email]), ...(family.teachers || []).flatMap(person => [person.username, person.email])], familyQuery)
+  );
+  const visibleOffers = offerCodes.filter(offer =>
+    matches([offer.code, offer.description, offer.influencer_name, offer.influencer_email], offerQuery)
+  );
   const activeStudents = allStudents.filter(
     (student) => (student.account_status || "active") === "active"
   );
@@ -1586,65 +1729,10 @@ function AdminControlPage({ user }) {
     saveOrShareBlob(blob, `users_${new Date().toISOString().slice(0, 10)}.csv`).catch(() => {});
   }
 
-  // Egress health banner colours
-  const _egressColours = {
-    green:   { bg: "rgba(34,197,94,.08)",  border: "rgba(34,197,94,.3)",   icon: "🟢", label: "#15803d" },
-    yellow:  { bg: "rgba(245,158,11,.08)", border: "rgba(245,158,11,.3)",  icon: "🟡", label: "#b45309" },
-    red:     { bg: "rgba(239,68,68,.1)",   border: "rgba(239,68,68,.35)",  icon: "🔴", label: "#dc2626" },
-    unknown: { bg: "rgba(107,114,128,.06)", border: "rgba(107,114,128,.2)", icon: "⚪", label: "#6b7280" },
-  };
-
   return (
     <div className="premium-page admin-control-page" data-testid="admin-control-page">
 
-      {/* ── Supabase Egress Health Banner ──────────────────────────────── */}
-      {egressHealth && (
-        <div style={{
-          margin: "8px 12px 0",
-          padding: "10px 14px",
-          background: (_egressColours[egressHealth.status] || _egressColours.unknown).bg,
-          border: `1px solid ${(_egressColours[egressHealth.status] || _egressColours.unknown).border}`,
-          borderRadius: 10,
-          display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap",
-        }}>
-          <span style={{ fontSize: "1.1rem" }}>
-            {(_egressColours[egressHealth.status] || _egressColours.unknown).icon}
-          </span>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <span style={{
-              fontSize: ".82rem", fontWeight: 700,
-              color: (_egressColours[egressHealth.status] || _egressColours.unknown).label,
-            }}>
-              Supabase Egress — {egressHealth.estimated_gb} GB / {egressHealth.free_limit_gb} GB free ({egressHealth.pct_of_free_limit}%)
-            </span>
-            <span style={{ fontSize: ".78rem", color: "var(--text-muted, #6b7280)", marginLeft: 8 }}>
-              {egressHealth.message}
-            </span>
-          </div>
-          {egressHealth.status !== "green" && (
-            <span style={{ fontSize: ".72rem", color: "var(--text-muted, #6b7280)", whiteSpace: "nowrap" }}>
-              Top: {(egressHealth.top_features || []).slice(0, 3).map(f => `${f.feature}(${f.calls})`).join(" · ")}
-            </span>
-          )}
-        </div>
-      )}
-
-      {/* ── Tab Navigation + Search + Notifications ─────────────────────── */}
-      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px 0", flexWrap: "wrap" }}>
-        <AdminGlobalSearch
-          handleTabChange={handleTabChange}
-          allStudents={allStudents}
-          allParents={allParents}
-          allTeachers={allTeachers}
-          offerCodes={offerCodes}
-        />
-        <AdminNotificationCenter
-          accessToken={user?.accessToken}
-          onNavigate={handleTabChange}
-        />
-      </div>
-
-      <nav className="admin-tab-nav" role="tablist" aria-label="Admin Console" data-testid="admin-tab-nav">
+      {!onNavigateTab && <nav className="admin-tab-nav" role="tablist" aria-label="Admin Console" data-testid="admin-tab-nav">
         {ADMIN_TABS.map((t) => (
           <button key={t.key} role="tab"
             aria-selected={activeTab === t.key}
@@ -1657,7 +1745,7 @@ function AdminControlPage({ user }) {
             <span className="admin-tab-label">{t.label}</span>
           </button>
         ))}
-      </nav>
+      </nav>}
 
       {/* ── Global message/error banners (always visible) ─────────────── */}
       {message && <div className="info-box" style={{ margin: "8px 16px 0" }}>{message}</div>}
@@ -1665,7 +1753,7 @@ function AdminControlPage({ user }) {
 
       {/* ── AI & Settings Tab ──────────────────────────────────────────── */}
       {activeTab === "ai" && (
-      <div id="admin-tab-panel-ai" role="tabpanel" aria-labelledby="admin-tab-btn-ai" data-testid="tab-panel-ai">
+      <div id="admin-tab-panel-ai" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-ai"} data-testid="tab-panel-ai">
       {aiSettingsPanel}
 
       {/* ── Blog Collaborators Panel ── */}
@@ -1742,42 +1830,52 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
         )}
       </section>
 
-      {/* ── Logging Settings Panel ── */}
+      </div>)}
+
+      {/* ── Logging Settings workspace ── */}
+      {activeTab === "logging" && (
+      <div id="admin-tab-panel-logging" role={onNavigateTab ? "region" : undefined} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : undefined} data-testid="tab-panel-logging">
       <section className="premium-section">
         <div className="premium-header">
           <p className="eyebrow">Platform Configuration</p>
-          <h3><ClipboardList size={16} style={{display:"inline",verticalAlign:"middle",marginRight:6}} />Logging Settings</h3>
+          {!onNavigateTab && <h3><ClipboardList size={16} style={{display:"inline",verticalAlign:"middle",marginRight:6}} />Logging Settings</h3>}
           <p>Control structured request/event logging for the backend. Disable to reduce log noise in production.</p>
         </div>
-        {loggingLoading ? <p>Loading…</p> : (
+        {loggingLoading ? <p>Loading…</p> : loggingReadError ? (
+          <div className="premium-card" style={{ maxWidth: 520 }}>
+            <p role="alert">Unable to load logging settings: {loggingReadError}</p>
+            <button type="button" onClick={loadLoggingSettings}>Retry loading</button>
+          </div>
+        ) : (
           <div className="premium-card" style={{ maxWidth: 520 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 16 }}>
               <strong>Platform Logging</strong>
-              <div
-                onClick={() => {
-                  const next = !loggingEnabled;
-                  setLoggingEnabled(next);
-                  saveLoggingSettings(next, logLevel);
-                }}
+              <button
+                type="button"
+                role="switch"
+                aria-label="Platform Logging"
+                aria-checked={loggingEnabled}
+                disabled={loggingSaving || Boolean(loggingSaveError)}
+                onClick={() => saveLoggingSettings(!loggingEnabled, logLevel)}
                 style={{
                   width: 52, height: 28, borderRadius: 14,
                   background: loggingEnabled ? "#10b981" : "#ccc",
-                  position: "relative", cursor: "pointer", transition: "background 0.2s", flexShrink: 0,
+                  position: "relative", cursor: "pointer", transition: "background 0.2s", flexShrink: 0, border: 0, padding: 0,
                 }}>
                 <div style={{
                   position: "absolute", top: 3, left: loggingEnabled ? 27 : 3,
                   width: 22, height: 22, borderRadius: "50%", background: "#fff",
                   transition: "left 0.2s", boxShadow: "0 1px 4px rgba(0,0,0,.2)",
                 }} />
-              </div>
+              </button>
               <span style={{ fontWeight: 600, color: loggingEnabled ? "#10b981" : "#999" }}>
                 {loggingEnabled ? "Logging ON" : "Logging OFF"}
               </span>
             </div>
 
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 16 }}>
-              <label style={{ fontWeight: 600, minWidth: 80 }}>Log Level</label>
-              <select value={logLevel} onChange={e => { setLogLevel(e.target.value); saveLoggingSettings(loggingEnabled, e.target.value); }}
+              <label htmlFor="admin-log-level" style={{ fontWeight: 600, minWidth: 80 }}>Log Level</label>
+              <select id="admin-log-level" value={logLevel} disabled={loggingSaving || Boolean(loggingSaveError)} onChange={e => saveLoggingSettings(loggingEnabled, e.target.value)}
                 style={{ flex: 1, padding: "7px 10px", borderRadius: 8, border: "1px solid var(--border)", background: "var(--surface2)", color: "var(--text)", fontFamily: "inherit" }}>
                 <option value="DEBUG">DEBUG — everything (verbose)</option>
                 <option value="INFO">INFO — requests + LLM calls (recommended)</option>
@@ -1796,7 +1894,14 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
               </ul>
             </div>
 
-            {loggingMsg && <div className="info-box" style={{ marginTop: 12 }}>{loggingMsg}</div>}
+            {loggingSaving && <p role="status">Saving logging settings…</p>}
+            {loggingSaveError && (
+              <div role="alert" style={{ marginTop: 12 }}>
+                <p>Unable to confirm the save: {loggingSaveError} The server outcome may be unknown. Reload settings before making another change.</p>
+                <button type="button" onClick={loadLoggingSettings}>Reload settings</button>
+              </div>
+            )}
+            {loggingMsg && <div className="info-box" role="status" style={{ marginTop: 12 }}>{loggingMsg}</div>}
           </div>
         )}
       </section>
@@ -1804,12 +1909,12 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
 
       {/* ── Overview Tab ───────────────────────────────────────────────── */}
       {activeTab === "overview" && (
-      <div id="admin-tab-panel-overview" role="tabpanel" aria-labelledby="admin-tab-btn-overview" data-testid="tab-panel-overview">
+      <div id="admin-tab-panel-overview" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-overview"} data-testid="tab-panel-overview">
       <section className="premium-section admin-control-hero">
         <div className="premium-header">
           <p className="eyebrow">Admin Operations</p>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 12 }}>
-            <h2 style={{ margin: 0 }}><Wrench size={18} style={{display:"inline",verticalAlign:"middle",marginRight:7}} />Admin Control Center</h2>
+            {!onNavigateTab && <h2 style={{ margin: 0 }}><Wrench size={18} style={{display:"inline",verticalAlign:"middle",marginRight:7}} />Admin Control Center</h2>}
             {(allStudents.length + allParents.length + allTeachers.length) > 0 && (
               <button onClick={exportUsersCSV}
                 style={{ background: "var(--panel)", color: "var(--primary)", border: "1px solid var(--border)", borderRadius: 8, padding: "8px 16px", fontSize: ".85rem", fontWeight: 700, cursor: "pointer", fontFamily: "inherit", whiteSpace: "nowrap" }}>
@@ -1817,7 +1922,7 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
               </button>
             )}
           </div>
-          <p>Manage accounts, teacher access, subscriptions, and AI limits from one workspace.</p>
+          {!onNavigateTab && <p>Manage accounts, teacher access, subscriptions, and AI limits from one workspace.</p>}
         </div>
 
         <div className="admin-overview-grid">
@@ -1874,12 +1979,40 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
 
       {/* ── Account Creation Tab ───────────────────────────────────────── */}
       {activeTab === "accounts" && (
-      <div id="admin-tab-panel-accounts" role="tabpanel" aria-labelledby="admin-tab-btn-accounts" data-testid="tab-panel-accounts">
+      <div id="admin-tab-panel-accounts" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-accounts"} data-testid="tab-panel-accounts">
       <section id="create-parent-form" className="premium-section admin-create-section">
         <div className="premium-header">
-          <p className="eyebrow">Quick Create</p>
-          <h3>Accounts</h3>
-          <p>Create parent families and teacher logins without leaving the admin console.</p>
+          <p className="eyebrow">Users & Access</p>
+          {!onNavigateTab && <h2>Accounts</h2>}
+          <p>Create parent, teacher and standalone student accounts. Manage teacher assignments in the roster; parent–student links are in Associations.</p>
+          <p>Search loaded accounts by name or email. Results are limited to records loaded in this workspace and may not include all accounts.</p>
+          <label>Search loaded accounts
+            <input type="search" value={accountQuery} onChange={e => setAccountQuery(e.target.value)} />
+          </label>
+          {familyReadError ? <p role="alert">{familyReadError}</p> : accountQuery.trim() && (accountResults.length ? (
+            <ul aria-label="Matching loaded accounts">
+              {accountResults.map(({ role, record }, index) => <li key={`${role}-${record.id || index}`}>{role}: {record.username || "Unnamed"} {record.email && `— ${record.email}`}</li>)}
+            </ul>
+          ) : <p role="status">No matching loaded accounts.</p>)}
+          <button className="secondary-btn" type="button" data-accounts-navigation onClick={() => handleTabChange("families")}>Subscription & access</button>{" "}
+          <button className="secondary-btn" type="button" data-accounts-navigation onClick={() => handleTabChange("associations")}>Parent & teacher associations</button>
+          <nav aria-label="Accounts sections">
+            {[
+              ["Parent", "create-parent-form"],
+              ["Teacher", "create-teacher-form"],
+              ["Student", "create-student-form"],
+              ["Teacher roster", "current-teachers"],
+            ].map(([label, id]) => (
+              <button key={id} className="secondary-btn" type="button" data-accounts-navigation
+                onClick={() => {
+                  const section = document.getElementById(id);
+                  if (id === "current-teachers" && section) section.open = true;
+                  section?.scrollIntoView({ block: "start" });
+                }}>
+                {label}
+              </button>
+            ))}
+          </nav>
         </div>
 
         <div className="admin-create-grid">
@@ -2172,18 +2305,26 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
           </div>
         </div>
 
-        <details className="admin-roster-panel">
+        <details id="current-teachers" className="admin-roster-panel">
           <summary>
             <span>Current Teachers</span>
             <strong>{allTeachers.length}</strong>
           </summary>
 
+          <label>
+            Search current teachers
+            <input type="search" value={teacherRosterQuery}
+              onChange={(event) => setTeacherRosterQuery(event.target.value)}
+              placeholder="Filter by name, email, status or school" />
+          </label>
           {allTeachers.length === 0 ? (
             <div className="info-box">
               No teacher accounts yet. Create one above, then assign students.
             </div>
+          ) : visibleTeachers.length === 0 ? (
+            <div className="info-box">No teachers match this filter.</div>
           ) : (
-            allTeachers.map((teacher) => {
+            visibleTeachers.map((teacher) => {
               const metadata = teacher.teacher_profile || {};
               const form = assignmentForms[teacher.id] || {};
 
@@ -2197,6 +2338,7 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                     <div>
                       <strong>{teacher.username}</strong>
                       <p>{teacher.email}</p>
+                      {teacher.account_status && <p>Account status: {teacher.account_status}</p>}
                       <small>
                         {metadata.teacher_type || "independent"}
                         {metadata.school_name ? ` • ${metadata.school_name}` : ""}
@@ -2344,13 +2486,14 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
 
       {/* ── Offers & Influencers Tab ────────────────────────────────────── */}
       {activeTab === "offers" && (
-      <div id="admin-tab-panel-offers" role="tabpanel" aria-labelledby="admin-tab-btn-offers" data-testid="tab-panel-offers">
+      <div id="admin-tab-panel-offers" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-offers"} data-testid="tab-panel-offers">
       {/* ── Offer Codes Section ── */}
       <section id="create-offer-form" className="premium-section">
         <div className="premium-header">
           <p className="eyebrow">Access Management</p>
           <h3><Ticket size={16} style={{display:"inline",verticalAlign:"middle",marginRight:6}} />Offer Codes</h3>
-          <p>Create 8-character alphanumeric codes that grant platform access for a defined period.</p>
+          <p>Create and manage offer codes, validity, redemptions and influencer settlements. These remain distinct from other sales ledgers.</p>
+          <p>Creation and status actions change platform data; review eligibility, validity and usage before applying changes.</p>
         </div>
 
         <div className="admin-create-grid">
@@ -2409,23 +2552,28 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                   placeholder="e.g. 50" />
               </label>
               {offerMsg && <div className="info-box" style={{ gridColumn: "1 / -1" }}>{offerMsg}</div>}
-              {offerErr && <div className="error-box" style={{ gridColumn: "1 / -1" }}>{offerErr}</div>}
-              <button className="primary-btn" type="submit">Generate Offer Code</button>
+              {offerErr && <div className="error-box" role="alert" style={{ gridColumn: "1 / -1" }}>{offerErr}</div>}
+              {offerCreateUncertain && <div style={{ gridColumn: "1 / -1" }}>
+                <button type="button" onClick={async () => { setOfferRecoveryRefreshed(false); setOfferRecoveryRefreshed(await loadOfferCodes() === true); }} disabled={offerCodesLoading}>Refresh offer list</button>
+                <button type="button" disabled={!offerRecoveryRefreshed || offerCodesLoading || !!offerReadErrors.codes} onClick={() => { setOfferCreateUncertain(false); setOfferErr(""); }}>I checked the list; allow another creation</button>
+              </div>}
+              {offerMutation && <p role="status">{offerMutation}…</p>}
+              <button className="primary-btn" type="submit" disabled={!!offerMutation || offerCreateUncertain}>{offerMutation === "Creating offer" ? "Creating…" : "Generate Offer Code"}</button>
             </form>
 
             {/* Refresh Promo Images — stamp all WhatsApp cards with active code */}
-            {offerCodes.filter(oc => oc.is_active && new Date(oc.valid_until) > new Date()).length > 0 && (
+            {!offerCodesLoading && !offerReadErrors.codes && offerCodes.filter(oc => oc.is_active === true && typeof oc.valid_until === "string" && new Date(oc.valid_until) > new Date()).length > 0 && (
               <div style={{marginTop:20, padding:"16px", background:"var(--surface2,#f8f9fa)", borderRadius:12, border:"1px solid var(--border)"}}>
                 <h4 style={{margin:"0 0 8px",fontSize:".95rem"}}><Image size={14} style={{display:"inline",verticalAlign:"middle",marginRight:5}} />Refresh Promo Images</h4>
                 <p style={{fontSize:".82rem",color:"var(--muted)",marginBottom:12}}>
                   Stamp all 12 WhatsApp promo images with a new offer code and re-upload to Supabase automatically.
                   Salespeople see updated images on the Collaterals page immediately.
                 </p>
-                {offerCodes.filter(oc => oc.is_active && new Date(oc.valid_until) > new Date()).map(oc => (
+                {offerCodes.filter(oc => oc.is_active === true && typeof oc.valid_until === "string" && new Date(oc.valid_until) > new Date()).map(oc => (
                   <button key={oc.id}
                     className="secondary-btn"
                     style={{marginRight:8,marginBottom:8,fontSize:".82rem"}}
-                    disabled={regenLoading}
+                    disabled={regenLoading || !!offerMutation}
                     onClick={() => handleRegenPromoImages(oc.code, oc.valid_until?.slice(0,10)?.split("-").reverse().join(" ").replace("-"," "))}>
                     {regenLoading ? "Regenerating…" : `🖼️ Stamp code ${oc.code}`}
                   </button>
@@ -2440,23 +2588,33 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
               <span>📋</span>
               <div><h3>Active Offer Codes</h3><p>Click Deactivate to prevent new redemptions.</p></div>
             </div>
+            <label>Filter loaded offer codes
+              <input type="search" value={offerQuery} onChange={e => setOfferQuery(e.target.value)} />
+            </label>
+            <p>Searches the loaded offer-code list by code, description or influencer; other offer sections are not filtered.</p>
             {offerCodesLoading ? (
               <p>Loading…</p>
+            ) : offerReadErrors.codes ? (
+              <div role="alert">Offer codes unavailable: {offerReadErrors.codes} <button type="button" onClick={loadOfferCodes}>Retry</button></div>
             ) : offerCodes.length === 0 ? (
               <div className="info-box">No offer codes yet. Create one on the left.</div>
+            ) : visibleOffers.length === 0 ? (
+              <p role="status">No matching loaded offer codes.</p>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {offerCodes.map(oc => {
-                  const isExpired = new Date(oc.valid_until) < new Date();
-                  const statusColor = isExpired ? "#ef4444" : oc.is_active ? "#22c55e" : "#f59e0b";
-                  const statusLabel = isExpired ? "⛔ Expired" : oc.is_active ? "✅ Active" : "⏸️ Deactivated";
+                {visibleOffers.map(oc => {
+                  const validityKnown = typeof oc.valid_until === "string" && oc.valid_until.trim() !== "" && Number.isFinite(Date.parse(oc.valid_until));
+                  const stateKnown = typeof oc.is_active === "boolean";
+                  const isExpired = validityKnown && new Date(oc.valid_until) < new Date();
+                  const statusColor = !validityKnown || !stateKnown ? "var(--text-muted, #64748b)" : isExpired ? "#ef4444" : oc.is_active ? "#22c55e" : "#f59e0b";
+                  const statusLabel = !validityKnown || !stateKnown ? "Status unavailable" : isExpired ? "⛔ Expired" : oc.is_active ? "✅ Active" : "⏸️ Deactivated";
                   return (
                     <div key={oc.id} className="premium-rag-result-row success" style={{ flexWrap: "wrap", gap: 8 }}>
                       <div style={{ flex: 1, minWidth: 200 }}>
                         <strong style={{ fontFamily: "monospace", fontSize: "1.1rem", letterSpacing: 2 }}>{oc.code}</strong>
                         <p style={{ margin: "2px 0", fontSize: "0.82rem" }}>{oc.description || "No description"}</p>
                         <small style={{ color: statusColor, fontWeight: 600 }}>
-                          {statusLabel} · Valid until {oc.valid_until?.slice(0, 10)}
+                          {statusLabel} · Valid until {validityKnown ? oc.valid_until.slice(0, 10) : "unavailable"}
                         </small>
                         <small style={{ display: "block", color: "var(--muted)" }}>
                           Used: {oc.uses_count}/{oc.max_uses}
@@ -2466,11 +2624,11 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                         {(() => {
                           const signupLink = `https://likhapoha.in/signup?code=${oc.code}&role=student`;
                           const waText = encodeURIComponent(
-                            `🎓 Join Likha Poha AI — CBSE AI Tutor for Class 5–10!\n\nGet instant lessons, doubt answers & mock tests powered by AI.\n\n✅ Use this exclusive link to sign up:\n${signupLink}\n\n⏰ Valid until ${oc.valid_until?.slice(0,10)}`
+                            `🎓 Join Likha Poha AI — CBSE AI Tutor for Class 5–10!\n\nGet instant lessons, doubt answers & mock tests powered by AI.\n\n✅ Use this exclusive link to sign up:\n${signupLink}\n\n⏰ Valid until ${validityKnown ? oc.valid_until.slice(0,10) : "unavailable"}`
                           );
                           const emailSubject = encodeURIComponent("Likha Poha AI — CBSE AI Tutor Invitation");
                           const emailBody = encodeURIComponent(
-                            `Hi,\n\nI'd like to invite you to try Likha Poha AI — India's smartest CBSE AI Tutor for Class 5–10.\n\nUse this exclusive signup link:\n${signupLink}\n\nValid until: ${oc.valid_until?.slice(0,10)}\n\nFeatures:\n• Instant step-by-step CBSE lessons\n• AI doubt solving\n• Mock tests with 140,000+ questions\n\nBest regards`
+                            `Hi,\n\nI'd like to invite you to try Likha Poha AI — India's smartest CBSE AI Tutor for Class 5–10.\n\nUse this exclusive signup link:\n${signupLink}\n\nValid until: ${validityKnown ? oc.valid_until.slice(0,10) : "unavailable"}\n\nFeatures:\n• Instant step-by-step CBSE lessons\n• AI doubt solving\n• Mock tests with 140,000+ questions\n\nBest regards`
                           );
                           return (
                             <div style={{ marginTop: 8 }}>
@@ -2511,6 +2669,7 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                           <div style={{ display:"flex", flexDirection:"column", gap:4, minWidth:220 }}>
                             <input
                               type="datetime-local"
+                              aria-label={`Extend validity for ${oc.code}`}
                               value={extendDate}
                               min={new Date().toISOString().slice(0,16)}
                               onChange={e => { setExtendDate(e.target.value); setExtendErr(""); }}
@@ -2520,7 +2679,7 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                             {extendErr && <small style={{ color:"#ef4444" }}>{extendErr}</small>}
                             <div style={{ display:"flex", gap:6 }}>
                               <button className="primary-btn" style={{ padding:"5px 12px", fontSize:".8rem" }}
-                                onClick={() => handleExtendValidity(oc.id)}>
+                                disabled={!!offerMutation} onClick={() => handleExtendValidity(oc.id)}>
                                 ✅ Confirm
                               </button>
                               <button className="secondary-btn" style={{ padding:"5px 12px", fontSize:".8rem" }}
@@ -2531,20 +2690,21 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                           </div>
                         ) : (
                           <button className="secondary-btn" style={{ fontSize:".8rem", padding:"5px 12px", color:"#6366f1", borderColor:"#6366f1" }}
+                            disabled={!oc.id || !validityKnown || !!offerMutation}
                             onClick={() => { setExtendingCodeId(oc.id); setExtendDate(oc.valid_until?.slice(0,16) || ""); setExtendErr(""); }}>
                             📅 Extend Validity
                           </button>
                         )}
                         {/* Deactivate / Reactivate */}
-                        {!isExpired && (
+                        {validityKnown && stateKnown && !!oc.id && !isExpired && (
                           oc.is_active ? (
                             <button className="danger-btn" style={{ fontSize:".8rem", padding:"5px 12px" }}
-                              onClick={() => handleDeactivateOfferCode(oc.id)}>
+                              disabled={!!offerMutation} onClick={() => handleDeactivateOfferCode(oc.id)}>
                               Deactivate
                             </button>
                           ) : (
                             <button className="secondary-btn" style={{ fontSize:".8rem", padding:"5px 12px", color: "#22c55e", borderColor: "#22c55e" }}
-                              onClick={() => handleReactivateOfferCode(oc.id)}>
+                              disabled={!!offerMutation} onClick={() => handleReactivateOfferCode(oc.id)}>
                               ✅ Reactivate
                             </button>
                           )
@@ -2566,17 +2726,23 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
           <h3><UserPlus size={16} style={{display:"inline",verticalAlign:"middle",marginRight:6}} />Student Enrollments by Offer Code</h3>
           <p>See exactly which students enrolled using which code — with date, grade, and influencer attribution.</p>
         </div>
-        {enrollmentsLoading ? <p>Loading…</p> : enrollments.length === 0 ? (
+        {enrollmentExportError && <div role="alert" className="error-box">{enrollmentExportError}</div>}
+        {enrollmentsLoading ? <p>Loading…</p> : offerReadErrors.enrollments ? (
+          <div role="alert">Enrollments unavailable: {offerReadErrors.enrollments} <button type="button" onClick={loadEnrollments}>Retry</button></div>
+        ) : enrollments.length === 0 ? (
           <div className="info-box">No offer codes yet. Create one above.</div>
         ) : (
           <div style={{display:"flex",flexDirection:"column",gap:12}}>
             {enrollments.map(oc => {
-              const isExpired = new Date(oc.valid_until) < new Date();
+              const validityKnown = typeof oc.valid_until === "string" && oc.valid_until.trim() !== "" && Number.isFinite(Date.parse(oc.valid_until));
+              const isExpired = validityKnown && new Date(oc.valid_until) < new Date();
+              const status = !validityKnown || typeof oc.is_active !== "boolean" ? "Status unavailable" : isExpired ? "⛔ Expired" : oc.is_active ? "✅ Active" : "⏸️ Deactivated";
               const isExpanded = expandedCode === oc.id;
               return (
                 <div key={oc.id} style={{border:"1px solid var(--border)",borderRadius:12,overflow:"hidden"}}>
                   {/* Code header row */}
                   <button
+                    aria-expanded={isExpanded}
                     onClick={() => setExpandedCode(isExpanded ? null : oc.id)}
                     style={{width:"100%",background:"var(--surface2,#f8f9fa)",border:"none",padding:"12px 16px",cursor:"pointer",textAlign:"left",fontFamily:"inherit",display:"flex",alignItems:"center",gap:12,flexWrap:"wrap"}}>
                     <strong style={{fontFamily:"monospace",fontSize:"1rem",letterSpacing:2,minWidth:90}}>{oc.code}</strong>
@@ -2584,8 +2750,8 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                     <span style={{fontSize:".8rem",background: oc.enrollment_count > 0 ? "rgba(4,120,87,.12)" : "var(--border)", color: oc.enrollment_count > 0 ? "#047857" : "var(--muted)", padding:"2px 10px",borderRadius:20,fontWeight:700}}>
                       {oc.enrollment_count} enrolled
                     </span>
-                    <span style={{fontSize:".8rem",color: isExpired ? "#ef4444" : "#22c55e"}}>
-                      {isExpired ? "⛔ Expired" : "✅ Active"} till {oc.valid_until}
+                    <span style={{fontSize:".8rem",color: "var(--text, #374151)"}}>
+                      {status} · Valid until {validityKnown ? oc.valid_until : "unavailable"}
                     </span>
                     <span style={{fontSize:".8rem",color:"var(--muted)"}}>{isExpanded ? "▲ Hide" : "▼ Show students"}</span>
                   </button>
@@ -2593,10 +2759,15 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                   {/* Enrollment list */}
                   {isExpanded && (
                     <div style={{padding:"0 16px 12px"}}>
-                      {oc.enrollment_count === 0 ? (
+                      {oc.enrollment_count === 0 && (!Array.isArray(oc.enrollments) || oc.enrollments.length === 0) ? (
                         <p style={{fontSize:".85rem",color:"var(--muted)",padding:"12px 0"}}>No students have enrolled with this code yet.</p>
+                      ) : !Array.isArray(oc.enrollments) || oc.enrollments.some(e => !e || typeof e !== "object" || Array.isArray(e) || (e.enrolled_at != null && typeof e.enrolled_at !== "string")) ? (
+                        <div role="alert">Enrollment details unavailable. <button type="button" onClick={loadEnrollments}>Retry enrollments</button></div>
                       ) : (
                         <>
+                          {typeof oc.enrollment_count !== "number" || oc.enrollment_count !== oc.enrollments.length ? (
+                            <p role="status">Enrollment details may be incomplete: {oc.enrollments.length} row(s) returned; reported count {oc.enrollment_count ?? "unavailable"}. CSV contains only the returned rows.</p>
+                          ) : null}
                           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"8px 0",borderBottom:"1px solid var(--border)",marginBottom:8}}>
                             <span style={{fontSize:".82rem",fontWeight:700,color:"var(--muted)"}}>
                               {oc.enrollment_count} student{oc.enrollment_count !== 1 ? "s" : ""} enrolled
@@ -2604,11 +2775,14 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                             </span>
                             <button
                               onClick={() => {
+                                setEnrollmentExportError("");
                                 const csv = ["Name,Email,Grade,Board,Enrolled At,Access Until",
-                                  ...oc.enrollments.map(e => `"${e.username}","${e.email}","${e.grade}","${e.board}","${e.enrolled_at}","${e.access_until}"`)
+                                  ...oc.enrollments.map(e => [e.username, e.email, e.grade, e.board, e.enrolled_at, e.access_until]
+                                    .map(value => `"${String(value ?? "").replace(/"/g, '""')}"`).join(","))
                                 ].join("\r\n");
                                 const blob = new Blob(["\uFEFF"+csv], {type:"text/csv;charset=utf-8;"});
-                                saveOrShareBlob(blob, `enrollments-${oc.code}-${new Date().toISOString().slice(0,10)}.csv`).catch(() => {});
+                                saveOrShareBlob(blob, `enrollments-${oc.code}-${new Date().toISOString().slice(0,10)}.csv`)
+                                  .catch(err => setEnrollmentExportError(err.message || "Unable to export enrollments."));
                               }}
                               style={{background:"var(--panel)",border:"1px solid var(--border)",borderRadius:6,padding:"3px 10px",cursor:"pointer",fontFamily:"inherit",fontSize:".78rem",fontWeight:700}}>
                               📥 Export CSV
@@ -2629,7 +2803,7 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                                     <td style={{padding:"6px 8px",fontWeight:600}}>{e.username}</td>
                                     <td style={{padding:"6px 8px",color:"var(--muted)"}}>{e.email}</td>
                                     <td style={{padding:"6px 8px"}}>{e.grade}</td>
-                                    <td style={{padding:"6px 8px",color:"var(--muted)"}}>{e.enrolled_at.replace("T"," ")}</td>
+                                    <td style={{padding:"6px 8px",color:"var(--muted)"}}>{e.enrolled_at?.replace("T"," ") ?? "Unavailable"}</td>
                                     <td style={{padding:"6px 8px",color: new Date(e.access_until) > new Date() ? "#22c55e" : "#ef4444",fontWeight:700}}>{e.access_until}</td>
                                   </tr>
                                 ))}
@@ -2655,7 +2829,9 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
           <p>Track incentive payables per influencer and mark payments as settled.</p>
         </div>
         {influencerMsg && <div className="info-box" style={{marginBottom:12}}>{influencerMsg}</div>}
-        {influencerLoading ? <p>Loading…</p> : influencers.length === 0 ? (
+        {influencerLoading ? <p>Loading…</p> : offerReadErrors.influencers ? (
+          <div role="alert">Incentives unavailable: {offerReadErrors.influencers} <button type="button" onClick={loadInfluencers}>Retry</button></div>
+        ) : influencers.length === 0 ? (
           <div className="info-box">No influencer codes yet. Create an offer code with an Influencer Name above.</div>
         ) : (
           <div style={{overflowX:"auto"}}>
@@ -2678,14 +2854,16 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                       ₹{inf.total_incentive_payable}
                     </td>
                     <td style={{padding:"10px 12px"}}>
-                      {inf.incentive_paid
-                        ? <span style={{color:"#3b82f6",fontWeight:700}}>✅ All Paid</span>
-                        : <span style={{color:"#f59e0b",fontWeight:700}}>⏳ Unpaid</span>}
+                      {inf.incentive_paid == null || inf.codes.some(c => c.incentive_paid == null)
+                        ? <span style={{color:"var(--muted)",fontWeight:700}}>Settlement status unavailable</span>
+                        : inf.incentive_paid
+                          ? <span style={{color:"#3b82f6",fontWeight:700}}>✅ All Paid</span>
+                          : <span style={{color:"#f59e0b",fontWeight:700}}>⏳ Unpaid</span>}
                     </td>
                     <td style={{padding:"10px 12px"}}>
-                      {!inf.incentive_paid && inf.codes?.filter(c => !c.incentive_paid).map(c => (
+                      {inf.incentive_paid === false && inf.codes.every(c => c.incentive_paid != null) && inf.codes.filter(c => c.incentive_paid === false).map(c => (
                         <button key={c.id}
-                          onClick={() => handleMarkPaid(c.id)}
+                          disabled={!!offerMutation} onClick={() => handleMarkPaid(c.id)}
                           style={{background:"rgba(4,120,87,.1)",color:"var(--success)",border:"1px solid rgba(4,120,87,.3)",borderRadius:6,padding:"3px 10px",cursor:"pointer",fontFamily:"inherit",fontSize:".78rem",fontWeight:700,marginRight:4,marginBottom:4}}>
                           Pay {c.code}
                         </button>
@@ -2702,19 +2880,32 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
 
       {/* ── Associations Tab ───────────────────────────────────────────── */}
       {activeTab === "associations" && (
-      <div id="admin-tab-panel-associations" role="tabpanel" aria-labelledby="admin-tab-btn-associations" data-testid="tab-panel-associations">
-      {/* ── Parent-Child Association Section ── */}
-      <ParentChildAssociationSection accessToken={user?.accessToken} />
-
-      {/* ── Teacher-Student Association Section ── */}
-      <TeacherStudentAssociationSection accessToken={user?.accessToken} />
+      <div id="admin-tab-panel-associations" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-associations"} data-testid="tab-panel-associations">
+      <div className="association-intro">
+        {!onNavigateTab && <h2>Associations</h2>}
+        {!onNavigateTab && <p>Find parent–student links and teacher assignments, or use the existing actions to change them.</p>}
+        <p>Lists are limited to the first 50 parent links and 100 teacher assignments. Board is shown from loaded Families data and may include unsaved edits. Association drafts are discarded when you leave this tab.</p>
+        <button type="button" className="secondary-btn" data-accounts-navigation onClick={() => handleTabChange("accounts")}>Open Accounts teacher roster for section/group assignment</button>
+      </div>
+      <ParentChildAssociationSection accessToken={user?.accessToken} studentById={studentById} />
+      <TeacherStudentAssociationSection accessToken={user?.accessToken} studentById={studentById} />
       </div>)}
 
       {/* ── Families & Access Tab ──────────────────────────────────────── */}
       {activeTab === "families" && (
-      <div id="admin-tab-panel-families" role="tabpanel" aria-labelledby="admin-tab-btn-families" data-testid="tab-panel-families">
+      <div id="admin-tab-panel-families" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-families"} data-testid="tab-panel-families">
+      <section className="premium-section">
+        {!onNavigateTab && <h2>Families & Access</h2>}
+        <p>Open a family to manage its members, subscription, access and AI limits. Plan summaries include parent and student values; student summaries can reflect unsaved edits.</p>
+        <label>Filter loaded families and members
+          <input type="search" value={familyQuery} onChange={e => setFamilyQuery(e.target.value)} />
+        </label>
+        <p>Searches loaded family names, IDs and member names or emails; results may be incomplete.</p>
+        {familyReadError ? <p role="alert">{familyReadError}</p> : familyQuery.trim() && visibleFamilies.length === 0 && <p role="status">No matching loaded families.</p>}
+        <div className="error-box">Access and status saves currently clear subscription expiry and can overwrite other student settings. Access and limits are separate writes and may partially succeed. Verify the record before retrying.</div>
+      </section>
       {families.map((family) => (
-        <section key={family.family_id} className="premium-section admin-family-section">
+        <section key={family.family_id} className="admin-family-section" hidden={!visibleFamilies.includes(family)}>
           {/* ── Credentials card shown OUTSIDE <details> so it's always visible after creation ── */}
           {(family.parents || []).map((parent) => {
             const cred = createdChildren[parent.id];
@@ -2782,21 +2973,14 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
           })}
           <details className="admin-family-details">
             <summary className="admin-family-summary">
-              <div>
-                <p className="eyebrow">Family</p>
-                <h3>{getFamilyDisplayName(family)}</h3>
-                <small className="admin-family-id">
-                  ID: {family.family_id}
-                </small>
-              </div>
-
-              <div className="admin-family-summary-metrics">
-                <span>{(family.parents || []).length} parent(s)</span>
-                <span>{(family.children || []).length} child(ren)</span>
-                <span>{(family.teachers || []).length} teacher(s)</span>
-              </div>
+              <strong>{getFamilyDisplayName(family)}</strong>
+              <span>Parents: {(family.parents || []).map((parent) => parent.username || parent.email || "Unnamed").join(", ") || "None"}</span>
+              <span>Students: {(family.children || []).length}</span>
+              <span>Plans: {[...new Set([...(family.parents || []), ...(family.children || [])].map((member) => member.subscription_plan).filter(Boolean))].join(", ") || "Not set"}</span>
+              <span>Student status: {[...new Set((family.children || []).map((child) => child.account_status || "not set"))].join(", ") || "None"}</span>
             </summary>
 
+          <small className="admin-family-id">ID: {family.family_id}</small>
           <h4>Parents</h4>
 
           {(family.parents || []).map((parent) => {
@@ -3011,10 +3195,15 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
               className="premium-card"
               style={{ marginBottom: 18 }}
             >
-              <h3>{child.username}</h3>
-              <p>
-                {child.email} • {child.board || "CBSE"} • {child.grade || "Grade 9"}
-              </p>
+              <details className="admin-student-details">
+                <summary className="admin-student-summary">
+                  <strong>{child.username}</strong>
+                  <span>{child.grade || "Grade 9"} • {child.board || "CBSE"}</span>
+                  <span>Plan: {SUBSCRIPTION_PLANS[child.subscription_plan || "free"]?.label || child.subscription_plan || "free"} ({child.subscription_plan || "free"})</span>
+                  <span>Status: {child.account_status || "active"}</span>
+                  <span>Expiry: {formatSubscriptionExpiry(child.subscription_expires_at)}</span>
+                </summary>
+              <p>{child.email}</p>
 
               {child.activity && (
                 <div
@@ -3082,6 +3271,7 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                 </div>
               )}
 
+              <h4>Student information</h4>
               <div className="form-grid premium-rag-form-grid">
                 <label>
                   Class
@@ -3096,6 +3286,9 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                       )
                     }
                   >
+                    {child.grade && !STUDENT_GRADE_OPTIONS.includes(child.grade) && (
+                      <option value={child.grade}>{child.grade} (existing)</option>
+                    )}
                     {STUDENT_GRADE_OPTIONS.map((gradeOption) => (
                       <option key={gradeOption} value={gradeOption}>
                         {gradeOption}
@@ -3117,6 +3310,9 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                       )
                     }
                   >
+                    {child.board && !STUDENT_BOARD_OPTIONS.includes(child.board) && (
+                      <option value={child.board}>{child.board} (existing)</option>
+                    )}
                     {STUDENT_BOARD_OPTIONS.map((boardOption) => (
                       <option key={boardOption} value={boardOption}>
                         {boardOption}
@@ -3124,7 +3320,10 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                     ))}
                   </select>
                 </label>
+              </div>
 
+              <h4>Subscription and plan</h4>
+              <div className="form-grid premium-rag-form-grid">
                 <label>
                   Plan
                   <select
@@ -3137,6 +3336,11 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                       )
                     }
                   >
+                    {!SUBSCRIPTION_PLAN_ORDER.includes(child.subscription_plan || "free") && (
+                      <option value={child.subscription_plan || "free"} disabled>
+                        {SUBSCRIPTION_PLANS[child.subscription_plan || "free"]?.label || child.subscription_plan || "free"} (existing{(child.subscription_plan || "free") === "free" ? " legacy" : ""}: {child.subscription_plan || "free"})
+                      </option>
+                    )}
                     {SUBSCRIPTION_PLAN_ORDER.map((planKey) => (
                       <option key={planKey} value={planKey}>
                         {SUBSCRIPTION_PLANS[planKey].label}
@@ -3165,6 +3369,10 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                   </select>
                 </label>
 
+              </div>
+
+              <h4>AI limits and model</h4>
+              <div className="form-grid premium-rag-form-grid">
                 <label>
                   AI Token Access
                   <select
@@ -3247,6 +3455,8 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
               </div>
 
               <div style={{ marginTop: 16 }}>
+                <h4>Expiry and access</h4>
+                <p>Subscription expiry: {formatSubscriptionExpiry(child.subscription_expires_at)}</p>
                 {[
                   ["access_cbse", "Platform Access"],
                 ].map(([field, label]) => (
@@ -3365,6 +3575,7 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                 </button>
               </div>
 
+              <h4>Save and account actions</h4>
               <div style={{ display: "flex", gap: 12, marginTop: 20, flexWrap: "wrap", alignItems: "center" }}>
                 <button
                   className="primary-btn"
@@ -3398,6 +3609,7 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
                   🗑 Delete Child
                 </button>
               </div>
+              </details>
             </div>
             );
           })}
@@ -3408,18 +3620,19 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
 
       {/* ── Operations Tab ─────────────────────────────────────────────── */}
       {activeTab === "operations" && (
-      <div id="admin-tab-panel-operations" role="tabpanel" aria-labelledby="admin-tab-btn-operations" data-testid="tab-panel-operations">
+      <div id="admin-tab-panel-operations" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-operations"} data-testid="tab-panel-operations">
         <AdminOperationsEmbed user={user} />
       </div>)}
 
       {/* ── Bulk Tools Tab ─────────────────────────────────────────────── */}
       {activeTab === "bulk" && (
-      <div id="admin-tab-panel-bulk" role="tabpanel" aria-labelledby="admin-tab-btn-bulk" data-testid="tab-panel-bulk">
+      <div id="admin-tab-panel-bulk" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-bulk"} data-testid="tab-panel-bulk">
         <section className="premium-section">
           <div className="premium-header">
             <p className="eyebrow">Admin Tools</p>
             <h3><Zap size={16} style={{display:"inline",verticalAlign:"middle",marginRight:6}} />Bulk Operations</h3>
             <p>Assign teachers, reset passwords, grant access, export users, and import students at scale.</p>
+            <p>Selections come from loaded records. Assign, reset, grant and import modify data; selected-user CSV export requires a selection and differs from Overview's export of all loaded users.</p>
           </div>
           <AdminBulkTools
             accessToken={user?.accessToken}
@@ -3432,9 +3645,11 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
 
       {/* ── Analytics Tab ──────────────────────────────────────────────── */}
       {activeTab === "analytics" && (
-      <div id="admin-tab-panel-analytics" role="tabpanel" aria-labelledby="admin-tab-btn-analytics" data-testid="tab-panel-analytics">
+      <div id="admin-tab-panel-analytics" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-analytics"} data-testid="tab-panel-analytics">
         <section className="premium-section">
-          <AdminAnalytics accessToken={user?.accessToken} />
+          {!onNavigateTab && <h2>Analytics</h2>}
+          <p>Review server-provided counts and trends by reporting period. Unavailable or failed sources are identified separately; these figures are not a currency conversion or a complete financial reconciliation.</p>
+          <AdminAnalytics accessToken={user?.accessToken} initialDays={analyticsDays} onDaysChange={setAnalyticsDays} />
         </section>
         <section className="premium-section" style={{ marginTop: 0 }}>
           <div className="premium-header">
@@ -3448,28 +3663,13 @@ GITHUB_REPO=pradipbhuyan/likha-poha-ai`}
 
       {/* ── Support Tab ────────────────────────────────────────────────── */}
       {activeTab === "lessonlab" && (
-      <div id="admin-tab-panel-lessonlab" role="tabpanel" aria-labelledby="admin-tab-btn-lessonlab" data-testid="tab-panel-lessonlab">
-        <AdminLessonExperienceLabPage user={user} />
+      <div id="admin-tab-panel-lessonlab" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-lessonlab"} data-testid="tab-panel-lessonlab">
+        <AdminLessonExperienceLabPage user={user} shellHeader={Boolean(onNavigateTab)} />
       </div>)}
 
       {activeTab === "support" && (
-      <div id="admin-tab-panel-support" role="tabpanel" aria-labelledby="admin-tab-btn-support" data-testid="tab-panel-support">
-        <section className="premium-section">
-          <div className="premium-header">
-            <p className="eyebrow">Support and Approval</p>
-            <h3>🛟 User Support &amp; Pending Approvals</h3>
-            <p>Approve pending teacher and principal/school accounts, look up users, view resolved subscription state, subscription history, audit events, and reset passwords.</p>
-          </div>
-          <AdminSupportTools accessToken={user?.accessToken} />
-        </section>
-        <section className="premium-section" style={{ marginTop: 0 }}>
-          <div className="premium-header">
-            <p className="eyebrow">Support Tools</p>
-            <h3>👁 View as User</h3>
-            <p>Read-only simulation of any user context. No JWT exchange. All admin actions remain restricted.</p>
-          </div>
-          <AdminViewAsUser accessToken={user?.accessToken} />
-        </section>
+      <div id="admin-tab-panel-support" role={onNavigateTab ? "region" : "tabpanel"} aria-labelledby={onNavigateTab ? "admin-workspace-heading" : "admin-tab-btn-support"} data-testid="tab-panel-support">
+        <AdminUsersSupportWorkspace accessToken={user?.accessToken} />
       </div>)}
 
     </div>
@@ -3491,7 +3691,21 @@ function AdminOperationsEmbed({ user }) {
 // Parent-Child Association Component (used inside AdminControlPage)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function ParentChildAssociationSection({ accessToken }) {
+function validAssociationLookup(data, role) {
+  return data?.success !== false && Array.isArray(data?.users) &&
+    data.users.every(user => user && typeof user === "object" && !Array.isArray(user) &&
+      typeof user.id === "string" && user.id.trim() && (!user.role || user.role === role));
+}
+
+function AssociationLookupStatus({ status, onRetry }) {
+  if (!status) return null;
+  if (status === "loading") return <p role="status">Searching…</p>;
+  if (status === "empty") return <p role="status">No matching accounts in these results. Search returns at most 20.</p>;
+  if (status === "error") return <div role="alert">Search failed. <button type="button" onClick={onRetry}>Retry search</button></div>;
+  return <p className="association-hint">Up to 20 matches. Select an account to continue.</p>;
+}
+
+function ParentChildAssociationSection({ accessToken, studentById }) {
   /**
    * Admin-only section for linking parents to students.
    * Allows searching parents and students by name/email, then linking them.
@@ -3509,6 +3723,13 @@ function ParentChildAssociationSection({ accessToken }) {
   const [associations, setAssociations] = useState([]);
   const [assocLoading, setAssocLoading] = useState(false);
   const [assocQuery, setAssocQuery] = useState("");
+  const [assocError, setAssocError] = useState("");
+  const [parentFilter, setParentFilter] = useState("");
+  const [lookupStatus, setLookupStatus] = useState({ parent: "", student: "" });
+  const requests = useRef({ parent: 0, student: 0, list: 0 });
+  const linkLock = useRef(false);
+  const listQuery = useRef("");
+  const studentQueryRef = useRef("");
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
@@ -3528,7 +3749,7 @@ function ParentChildAssociationSection({ accessToken }) {
       body: JSON.stringify(body),
     });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || "Request failed");
+    if (!r.ok || data?.success === false) throw new Error(data?.detail || data?.error || "Request failed");
     return data;
   }
 
@@ -3538,33 +3759,48 @@ function ParentChildAssociationSection({ accessToken }) {
       headers: { Authorization: `Bearer ${accessToken}` },
     });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || "Request failed");
+    if (!r.ok || data?.success === false) throw new Error(data?.detail || data?.error || "Request failed");
     return data;
   }
 
   async function searchParents(q) {
-    if (!q.trim()) { setParentResults([]); return; }
+    const request = ++requests.current.parent;
+    if (!q.trim()) { setParentResults([]); setLookupStatus(s => ({ ...s, parent: "" })); return; }
+    setLookupStatus(s => ({ ...s, parent: "loading" }));
     try {
       const data = await authGet(`/api/admin-control/search-users?q=${encodeURIComponent(q)}&role=parent`);
-      setParentResults(data.users || []);
-    } catch { setParentResults([]); }
+      if (!validAssociationLookup(data, "parent")) throw new Error("Incomplete search response");
+      if (request === requests.current.parent) { setParentResults(data.users); setLookupStatus(s => ({ ...s, parent: data.users.length ? "ready" : "empty" })); }
+    } catch { if (request === requests.current.parent) { setParentResults([]); setLookupStatus(s => ({ ...s, parent: "error" })); } }
   }
 
   async function searchStudents(q) {
-    if (!q.trim()) { setStudentResults([]); return; }
+    const request = ++requests.current.student;
+    if (!q.trim()) { setStudentResults([]); setLookupStatus(s => ({ ...s, student: "" })); return; }
+    setStudentResults([]);
+    setLookupStatus(s => ({ ...s, student: "loading" }));
     try {
       const data = await authGet(`/api/admin-control/search-users?q=${encodeURIComponent(q)}&role=student`);
-      setStudentResults(data.users || []);
-    } catch { setStudentResults([]); }
+      if (!validAssociationLookup(data, "student")) throw new Error("Incomplete search response");
+      if (request === requests.current.student) {
+        setStudentResults(data.users);
+        setSelectedStudent(current => current ? data.users.find(user => user.id === current.id) || null : null);
+        setLookupStatus(s => ({ ...s, student: data.users.length ? "ready" : "empty" }));
+      }
+    } catch { if (request === requests.current.student) { setStudentResults([]); setLookupStatus(s => ({ ...s, student: "error" })); } }
   }
 
   async function loadAssociations() {
+    const request = ++requests.current.list;
     setAssocLoading(true);
     try {
-      const data = await authGet(`/api/admin-control/parent-child-associations?q=${encodeURIComponent(assocQuery)}`);
-      setAssociations(data.associations || []);
-    } catch { setAssociations([]); }
-    finally { setAssocLoading(false); }
+      const data = await authGet(`/api/admin-control/parent-child-associations?q=${encodeURIComponent(listQuery.current)}`);
+      if (data?.success === false || !Array.isArray(data?.associations) || data.associations.some(a =>
+        !a || typeof a.parent !== "object" || !a.parent || typeof a.child !== "object" || !a.child || !a.child.id
+      )) throw new Error("Incomplete parent links response.");
+      if (request === requests.current.list) { setAssociations(data.associations); setAssocError(""); }
+    } catch (err) { if (request === requests.current.list) { setAssociations([]); setAssocError(err.message || "Unable to load parent links."); } }
+    finally { if (request === requests.current.list) setAssocLoading(false); }
   }
 
   // Debounce search
@@ -3576,8 +3812,17 @@ function ParentChildAssociationSection({ accessToken }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { loadAssociations(); }, [assocQuery]);
 
+  function refreshAffectedStudent(childId) {
+    requests.current.student++;
+    setSelectedStudent(current => current?.id === childId ? null : current);
+    setStudentResults(current => current.filter(student => student.id !== childId));
+    if (studentQueryRef.current.trim()) searchStudents(studentQueryRef.current);
+  }
+
   async function handleLink() {
-    if (!selectedParent || !selectedStudent) { setLinkErr("Select both a parent and a student."); return; }
+    if (linkLock.current) return;
+    if (!selectedParent?.id || !selectedStudent?.id || lookupStatus.parent !== "ready" || lookupStatus.student !== "ready") { setLinkErr("Select both a valid parent and a valid student from current results."); return; }
+    linkLock.current = true;
     setLinking(true); setLinkErr(""); setLinkMsg("");
     try {
       const result = await authPost("/api/admin-control/link-parent-child", {
@@ -3585,12 +3830,11 @@ function ParentChildAssociationSection({ accessToken }) {
         child_id: selectedStudent.id,
       });
       setLinkMsg(result.message || "✅ Linked successfully.");
-      setSelectedParent(null); setSelectedStudent(null);
-      setParentQuery(""); setStudentQuery("");
-      setParentResults([]); setStudentResults([]);
+      setSelectedParent(current => current === selectedParent ? null : current);
+      refreshAffectedStudent(selectedStudent.id);
       loadAssociations();
     } catch (err) { setLinkErr(err.message || "Linking failed."); }
-    finally { setLinking(false); }
+    finally { linkLock.current = false; setLinking(false); }
   }
 
   async function handleUnlink(childId, childName) {
@@ -3598,6 +3842,7 @@ function ParentChildAssociationSection({ accessToken }) {
     try {
       await authDelete(`/api/admin-control/link-parent-child/${childId}`);
       setLinkMsg("✅ Association removed.");
+      refreshAffectedStudent(childId);
       loadAssociations();
     } catch (err) { setLinkErr(err.message || "Failed to unlink."); }
   }
@@ -3605,7 +3850,7 @@ function ParentChildAssociationSection({ accessToken }) {
   const inputStyle = {
     width: "100%", background: "var(--surface2, #f8f9fa)", border: "1px solid var(--border, #e2e8f0)",
     borderRadius: 8, padding: "9px 12px", fontSize: ".88rem",
-    fontFamily: "inherit", color: "inherit", outline: "none",
+    fontFamily: "inherit", color: "inherit",
   };
   const resultItemStyle = (selected) => ({
     padding: "8px 12px", borderRadius: 8, cursor: "pointer", fontSize: ".85rem",
@@ -3618,14 +3863,14 @@ function ParentChildAssociationSection({ accessToken }) {
     <div className="premium-section" style={{ marginTop: 24 }}>
       <div className="premium-header">
         <h3>🔗 Parent-Child Association</h3>
-        <p>Link an existing parent account to a student. Only admins can create or change these links.</p>
+        <p>Linking replaces the student's current parent and changes their family if the selected parent has one. Unlinking clears both parent and family. Only admins can change links.</p>
       </div>
 
       {linkMsg && <div className="info-box" style={{ marginBottom: 12 }}>{linkMsg}</div>}
       {linkErr && <div className="error-box" style={{ marginBottom: 12 }}>{linkErr}</div>}
 
       {/* Search + Link panel */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 24 }}>
+      <div className="association-search-grid" style={{ marginBottom: 24 }}>
         {/* Parent search */}
         <div className="premium-card">
           <h4 style={{ margin: "0 0 10px" }}>Search Parent</h4>
@@ -3633,14 +3878,17 @@ function ParentChildAssociationSection({ accessToken }) {
             style={inputStyle}
             placeholder="Search by name or email…"
             value={parentQuery}
-            onChange={(e) => setParentQuery(e.target.value)}
+            aria-label="Find parent to link"
+            onChange={(e) => { requests.current.parent++; setParentQuery(e.target.value); setSelectedParent(null); setParentResults([]); setLookupStatus(s => ({ ...s, parent: e.target.value.trim() ? "loading" : "" })); }}
           />
+          <AssociationLookupStatus status={lookupStatus.parent} onRetry={() => searchParents(parentQuery)} />
           {parentResults.length > 0 && (
             <div style={{ marginTop: 8, maxHeight: 200, overflowY: "auto" }}>
               {parentResults.map((u) => (
-                <div key={u.id}
+                <div key={u.id} role="button" tabIndex={0} aria-label={`Select parent ${u.username || u.email}`}
                   style={resultItemStyle(selectedParent?.id === u.id)}
-                  onClick={() => setSelectedParent(u)}
+                  onClick={() => setSelectedParent({ ...u })}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedParent({ ...u }); } }}
                 >
                   <strong>{u.username}</strong>
                   <small style={{ display: "block", color: "var(--muted, #64748b)" }}>{u.email}</small>
@@ -3651,7 +3899,7 @@ function ParentChildAssociationSection({ accessToken }) {
           {selectedParent && (
             <div style={{ marginTop: 8, padding: "8px 12px", background: "rgba(99,102,241,.1)", borderRadius: 8, fontSize: ".85rem" }}>
               ✅ Selected: <strong>{selectedParent.username}</strong>
-              <button onClick={() => setSelectedParent(null)}
+              <button aria-label="Clear selected parent" onClick={() => setSelectedParent(null)}
                 style={{ marginLeft: 8, background: "none", border: "none", cursor: "pointer", color: "#94a3b8", fontSize: ".9rem" }}>×</button>
             </div>
           )}
@@ -3664,14 +3912,17 @@ function ParentChildAssociationSection({ accessToken }) {
             style={inputStyle}
             placeholder="Search by name or email…"
             value={studentQuery}
-            onChange={(e) => setStudentQuery(e.target.value)}
+            aria-label="Find student to link"
+            onChange={(e) => { requests.current.student++; studentQueryRef.current = e.target.value; setStudentQuery(e.target.value); setSelectedStudent(null); setStudentResults([]); setLookupStatus(s => ({ ...s, student: e.target.value.trim() ? "loading" : "" })); }}
           />
+          <AssociationLookupStatus status={lookupStatus.student} onRetry={() => searchStudents(studentQuery)} />
           {studentResults.length > 0 && (
             <div style={{ marginTop: 8, maxHeight: 200, overflowY: "auto" }}>
               {studentResults.map((u) => (
-                <div key={u.id}
+                <div key={u.id} role="button" tabIndex={0} aria-label={`Select student ${u.username || u.email}`}
                   style={resultItemStyle(selectedStudent?.id === u.id)}
-                  onClick={() => setSelectedStudent(u)}
+                  onClick={() => setSelectedStudent({ ...u })}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedStudent({ ...u }); } }}
                 >
                   <strong>{u.username}</strong>
                   <small style={{ display: "block", color: "var(--muted, #64748b)" }}>
@@ -3685,7 +3936,7 @@ function ParentChildAssociationSection({ accessToken }) {
           {selectedStudent && (
             <div style={{ marginTop: 8, padding: "8px 12px", background: "rgba(99,102,241,.1)", borderRadius: 8, fontSize: ".85rem" }}>
               ✅ Selected: <strong>{selectedStudent.username}</strong> ({selectedStudent.grade || "—"})
-              <button onClick={() => setSelectedStudent(null)}
+              <button aria-label="Clear selected student to link" onClick={() => setSelectedStudent(null)}
                 style={{ marginLeft: 8, background: "none", border: "none", cursor: "pointer", color: "#94a3b8", fontSize: ".9rem" }}>×</button>
             </div>
           )}
@@ -3695,7 +3946,7 @@ function ParentChildAssociationSection({ accessToken }) {
       <button
         className="primary-btn"
         style={{ maxWidth: 280 }}
-        disabled={linking || !selectedParent || !selectedStudent}
+        disabled={linking || !selectedParent?.id || !selectedStudent?.id || lookupStatus.parent !== "ready" || lookupStatus.student !== "ready"}
         onClick={handleLink}
       >
         {linking ? "Linking…" : "🔗 Link Parent to Student"}
@@ -3704,22 +3955,33 @@ function ParentChildAssociationSection({ accessToken }) {
       {/* Existing associations */}
       <div style={{ marginTop: 28 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12, flexWrap: "wrap", gap: 10 }}>
-          <h4 style={{ margin: 0 }}>Existing Associations ({associations.length})</h4>
+          <h4 style={{ margin: 0 }}>Existing parent–student links ({associations.length} loaded)</h4>
           <input
             style={{ ...inputStyle, maxWidth: 260 }}
-            placeholder="Filter by student name…"
+            aria-label="Filter loaded parent links by parent"
+            placeholder="Filter loaded links by parent…"
+            value={parentFilter}
+            onChange={(e) => setParentFilter(e.target.value)}
+          />
+          <input
+            style={{ ...inputStyle, maxWidth: 260 }}
+            aria-label="Search parent links by student name"
+            placeholder="Search links by student name…"
             value={assocQuery}
-            onChange={(e) => setAssocQuery(e.target.value)}
+            onChange={(e) => { requests.current.list++; listQuery.current = e.target.value; setAssocLoading(true); setAssocQuery(e.target.value); }}
           />
         </div>
 
+        <p className="association-hint">Parent filter searches loaded links only. Student search queries the server by student name.</p>
         {assocLoading ? (
           <p>Loading…</p>
-        ) : associations.length === 0 ? (
-          <div className="info-box">No parent-child associations found.</div>
+        ) : assocError ? (
+          <div className="error-box" role="alert">Could not load parent links: {assocError} <button type="button" onClick={loadAssociations}>Retry</button></div>
+        ) : associations.filter((a) => [a.parent.username, a.parent.email].some((value) => String(value || "").toLowerCase().includes(parentFilter.trim().toLowerCase()))).length === 0 ? (
+          <div className="info-box">No parent–student links found in these results.</div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            {associations.map((a, i) => (
+            {associations.filter((a) => [a.parent.username, a.parent.email].some((value) => String(value || "").toLowerCase().includes(parentFilter.trim().toLowerCase()))).map((a, i) => (
               <div key={`${a.child.id}-${i}`} style={{
                 display: "flex", alignItems: "center", justifyContent: "space-between",
                 padding: "10px 14px", background: "var(--surface2, #f8f9fa)",
@@ -3727,7 +3989,7 @@ function ParentChildAssociationSection({ accessToken }) {
               }}>
                 <div style={{ fontSize: ".85rem" }}>
                   <strong>{a.child.username}</strong>
-                  <span style={{ color: "var(--muted, #64748b)", marginLeft: 6 }}>({a.child.grade || "—"})</span>
+                  <span style={{ color: "var(--muted, #64748b)", marginLeft: 6 }}>({a.child.grade || "Grade unavailable"} · Board: {studentById[a.child.id]?.board || "unavailable"})</span>
                   <span style={{ margin: "0 8px", color: "var(--muted, #64748b)" }}>→</span>
                   <strong>{a.parent.username || "(unknown parent)"}</strong>
                   <span style={{ color: "var(--muted, #64748b)", marginLeft: 6, fontSize: ".78rem" }}>{a.parent.email || ""}</span>
@@ -3755,7 +4017,7 @@ function ParentChildAssociationSection({ accessToken }) {
 // Teacher-Student Association Component (used inside AdminControlPage)
 // ─────────────────────────────────────────────────────────────────────────────
 
-function TeacherStudentAssociationSection({ accessToken }) {
+function TeacherStudentAssociationSection({ accessToken, studentById }) {
   const [teacherQuery, setTeacherQuery] = useState("");
   const [studentQuery, setStudentQuery] = useState("");
   const [teacherResults, setTeacherResults] = useState([]);
@@ -3770,6 +4032,11 @@ function TeacherStudentAssociationSection({ accessToken }) {
   const [associations, setAssociations] = useState([]);
   const [assocLoading, setAssocLoading] = useState(false);
   const [assocQuery, setAssocQuery] = useState("");
+  const [assocError, setAssocError] = useState("");
+  const [lookupStatus, setLookupStatus] = useState({ teacher: "", student: "" });
+  const requests = useRef({ teacher: 0, student: 0, list: 0 });
+  const linkLock = useRef(false);
+  const listQuery = useRef("");
 
   const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
@@ -3787,40 +4054,50 @@ function TeacherStudentAssociationSection({ accessToken }) {
       body: JSON.stringify(body),
     });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || "Request failed");
+    if (!r.ok || data?.success === false) throw new Error(data?.detail || data?.error || "Request failed");
     return data;
   }
 
   async function authDelete(path) {
     const r = await fetch(`${API_BASE}${path}`, { method: "DELETE", headers: { Authorization: `Bearer ${accessToken}` } });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.detail || "Request failed");
+    if (!r.ok || data?.success === false) throw new Error(data?.detail || data?.error || "Request failed");
     return data;
   }
 
   async function searchTeachers(q) {
-    if (!q.trim()) { setTeacherResults([]); return; }
+    const request = ++requests.current.teacher;
+    if (!q.trim()) { setTeacherResults([]); setLookupStatus(s => ({ ...s, teacher: "" })); return; }
+    setLookupStatus(s => ({ ...s, teacher: "loading" }));
     try {
       const data = await authGet(`/api/admin-control/search-users?q=${encodeURIComponent(q)}&role=teacher`);
-      setTeacherResults(data.users || []);
-    } catch { setTeacherResults([]); }
+      if (!validAssociationLookup(data, "teacher")) throw new Error("Incomplete search response");
+      if (request === requests.current.teacher) { setTeacherResults(data.users); setLookupStatus(s => ({ ...s, teacher: data.users.length ? "ready" : "empty" })); }
+    } catch { if (request === requests.current.teacher) { setTeacherResults([]); setLookupStatus(s => ({ ...s, teacher: "error" })); } }
   }
 
   async function searchStudents(q) {
-    if (!q.trim()) { setStudentResults([]); return; }
+    const request = ++requests.current.student;
+    if (!q.trim()) { setStudentResults([]); setLookupStatus(s => ({ ...s, student: "" })); return; }
+    setLookupStatus(s => ({ ...s, student: "loading" }));
     try {
       const data = await authGet(`/api/admin-control/search-users?q=${encodeURIComponent(q)}&role=student`);
-      setStudentResults(data.users || []);
-    } catch { setStudentResults([]); }
+      if (!validAssociationLookup(data, "student")) throw new Error("Incomplete search response");
+      if (request === requests.current.student) { setStudentResults(data.users); setLookupStatus(s => ({ ...s, student: data.users.length ? "ready" : "empty" })); }
+    } catch { if (request === requests.current.student) { setStudentResults([]); setLookupStatus(s => ({ ...s, student: "error" })); } }
   }
 
   async function loadAssociations() {
+    const request = ++requests.current.list;
     setAssocLoading(true);
     try {
-      const data = await authGet(`/api/admin-control/teacher-student-associations?q=${encodeURIComponent(assocQuery)}`);
-      setAssociations(data.associations || []);
-    } catch { setAssociations([]); }
-    finally { setAssocLoading(false); }
+      const data = await authGet(`/api/admin-control/teacher-student-associations?q=${encodeURIComponent(listQuery.current)}`);
+      if (data?.success === false || !Array.isArray(data?.associations) || data.associations.some(a =>
+        !a || !a.id || typeof a.teacher !== "object" || !a.teacher || typeof a.student !== "object" || !a.student
+      )) throw new Error("Incomplete teacher assignments response.");
+      if (request === requests.current.list) { setAssociations(data.associations); setAssocError(""); }
+    } catch (err) { if (request === requests.current.list) { setAssociations([]); setAssocError(err.message || "Unable to load teacher assignments."); } }
+    finally { if (request === requests.current.list) setAssocLoading(false); }
   }
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -3831,7 +4108,9 @@ function TeacherStudentAssociationSection({ accessToken }) {
   useEffect(() => { loadAssociations(); }, [assocQuery]);
 
   async function handleLink() {
-    if (!selectedTeacher || !selectedStudent) { setLinkErr("Select both a teacher and a student."); return; }
+    if (linkLock.current) return;
+    if (!selectedTeacher?.id || !selectedStudent?.id) { setLinkErr("Select both a valid teacher and a valid student."); return; }
+    linkLock.current = true;
     setLinking(true); setLinkErr(""); setLinkMsg("");
     try {
       await authPost("/api/admin-control/teacher-assignments", {
@@ -3842,13 +4121,11 @@ function TeacherStudentAssociationSection({ accessToken }) {
         section: "",
       });
       setLinkMsg(`✅ ${selectedStudent.username} assigned to teacher ${selectedTeacher.username}.`);
-      setSelectedTeacher(null); setSelectedStudent(null);
-      setTeacherQuery(""); setStudentQuery("");
-      setTeacherResults([]); setStudentResults([]);
-      setSubject(""); setGrade("Grade 9");
+      setSelectedTeacher(current => current === selectedTeacher ? null : current);
+      setSelectedStudent(current => current === selectedStudent ? null : current);
       loadAssociations();
     } catch (err) { setLinkErr(err.message || "Assignment failed."); }
-    finally { setLinking(false); }
+    finally { linkLock.current = false; setLinking(false); }
   }
 
   async function handleUnlink(assignmentId, studentName, teacherName) {
@@ -3862,7 +4139,7 @@ function TeacherStudentAssociationSection({ accessToken }) {
 
   const inputStyle = {
     width: "100%", background: "var(--surface2, #f8f9fa)", border: "1px solid var(--border, #e2e8f0)",
-    borderRadius: 8, padding: "9px 12px", fontSize: ".88rem", fontFamily: "inherit", color: "inherit", outline: "none",
+    borderRadius: 8, padding: "9px 12px", fontSize: ".88rem", fontFamily: "inherit", color: "inherit",
   };
   const resultItemStyle = (selected) => ({
     padding: "8px 12px", borderRadius: 8, cursor: "pointer", fontSize: ".85rem",
@@ -3875,21 +4152,22 @@ function TeacherStudentAssociationSection({ accessToken }) {
     <div className="premium-section" style={{ marginTop: 24 }}>
       <div className="premium-header">
         <h3>🎓 Teacher-Student Association</h3>
-        <p>Assign an existing student to a teacher. Only admins can create or remove these assignments.</p>
+        <p>Assign an existing student to a teacher. Only admins can create or remove these assignments. This form defaults to Grade 9, General subject and an empty section; use the Accounts teacher roster to specify a section/group.</p>
       </div>
 
       {linkMsg && <div className="info-box" style={{ marginBottom: 12 }}>{linkMsg}</div>}
       {linkErr && <div className="error-box" style={{ marginBottom: 12 }}>{linkErr}</div>}
 
       {/* Search panel */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20, marginBottom: 16 }}>
+      <div className="association-search-grid" style={{ marginBottom: 16 }}>
         <div className="premium-card">
           <h4 style={{ margin: "0 0 10px" }}>Search Teacher</h4>
-          <input style={inputStyle} placeholder="Search by name or email…" value={teacherQuery} onChange={(e) => setTeacherQuery(e.target.value)} />
+          <input style={inputStyle} aria-label="Find teacher to assign" placeholder="Search by name or email…" value={teacherQuery} onChange={(e) => { requests.current.teacher++; setTeacherQuery(e.target.value); setSelectedTeacher(null); setTeacherResults([]); setLookupStatus(s => ({ ...s, teacher: e.target.value.trim() ? "loading" : "" })); }} />
+          <AssociationLookupStatus status={lookupStatus.teacher} onRetry={() => searchTeachers(teacherQuery)} />
           {teacherResults.length > 0 && (
             <div style={{ marginTop: 8, maxHeight: 200, overflowY: "auto" }}>
               {teacherResults.map((u) => (
-                <div key={u.id} style={resultItemStyle(selectedTeacher?.id === u.id)} onClick={() => setSelectedTeacher(u)}>
+                <div key={u.id} role="button" tabIndex={0} aria-label={`Select teacher ${u.username || u.email}`} style={resultItemStyle(selectedTeacher?.id === u.id)} onClick={() => setSelectedTeacher({ ...u })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedTeacher({ ...u }); } }}>
                   <strong>{u.username}</strong>
                   <small style={{ display: "block", color: "var(--muted, #64748b)" }}>{u.email}</small>
                 </div>
@@ -3899,18 +4177,19 @@ function TeacherStudentAssociationSection({ accessToken }) {
           {selectedTeacher && (
             <div style={{ marginTop: 8, padding: "8px 12px", background: "rgba(16,185,129,.1)", borderRadius: 8, fontSize: ".85rem" }}>
               ✅ Selected: <strong>{selectedTeacher.username}</strong>
-              <button onClick={() => setSelectedTeacher(null)} style={{ marginLeft: 8, background: "none", border: "none", cursor: "pointer", color: "#94a3b8" }}>×</button>
+              <button aria-label="Clear selected teacher" onClick={() => setSelectedTeacher(null)} style={{ marginLeft: 8, background: "none", border: "none", cursor: "pointer", color: "#94a3b8" }}>×</button>
             </div>
           )}
         </div>
 
         <div className="premium-card">
           <h4 style={{ margin: "0 0 10px" }}>Search Student</h4>
-          <input style={inputStyle} placeholder="Search by name or email…" value={studentQuery} onChange={(e) => setStudentQuery(e.target.value)} />
+          <input style={inputStyle} aria-label="Find student to assign" placeholder="Search by name or email…" value={studentQuery} onChange={(e) => { requests.current.student++; setStudentQuery(e.target.value); setSelectedStudent(null); setStudentResults([]); setLookupStatus(s => ({ ...s, student: e.target.value.trim() ? "loading" : "" })); }} />
+          <AssociationLookupStatus status={lookupStatus.student} onRetry={() => searchStudents(studentQuery)} />
           {studentResults.length > 0 && (
             <div style={{ marginTop: 8, maxHeight: 200, overflowY: "auto" }}>
               {studentResults.map((u) => (
-                <div key={u.id} style={resultItemStyle(selectedStudent?.id === u.id)} onClick={() => setSelectedStudent(u)}>
+                <div key={u.id} role="button" tabIndex={0} aria-label={`Select student ${u.username || u.email}`} style={resultItemStyle(selectedStudent?.id === u.id)} onClick={() => setSelectedStudent({ ...u })} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedStudent({ ...u }); } }}>
                   <strong>{u.username}</strong>
                   <small style={{ display: "block", color: "var(--muted, #64748b)" }}>{u.email} · {u.grade || "—"}</small>
                 </div>
@@ -3920,7 +4199,7 @@ function TeacherStudentAssociationSection({ accessToken }) {
           {selectedStudent && (
             <div style={{ marginTop: 8, padding: "8px 12px", background: "rgba(16,185,129,.1)", borderRadius: 8, fontSize: ".85rem" }}>
               ✅ Selected: <strong>{selectedStudent.username}</strong> ({selectedStudent.grade || "—"})
-              <button onClick={() => setSelectedStudent(null)} style={{ marginLeft: 8, background: "none", border: "none", cursor: "pointer", color: "#94a3b8" }}>×</button>
+              <button aria-label="Clear selected student to assign" onClick={() => setSelectedStudent(null)} style={{ marginLeft: 8, background: "none", border: "none", cursor: "pointer", color: "#94a3b8" }}>×</button>
             </div>
           )}
         </div>
@@ -3943,7 +4222,7 @@ function TeacherStudentAssociationSection({ accessToken }) {
       <button
         className="primary-btn"
         style={{ maxWidth: 320, background: "linear-gradient(135deg,#10b981,#059669)" }}
-        disabled={linking || !selectedTeacher || !selectedStudent}
+        disabled={linking || !selectedTeacher?.id || !selectedStudent?.id}
         onClick={handleLink}
       >
         {linking ? "Assigning…" : "🎓 Assign Student to Teacher"}
@@ -3952,11 +4231,14 @@ function TeacherStudentAssociationSection({ accessToken }) {
       {/* Existing assignments */}
       <div style={{ marginTop: 28 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12, flexWrap: "wrap", gap: 10 }}>
-          <h4 style={{ margin: 0 }}>Existing Assignments ({associations.length})</h4>
-          <input style={{ ...inputStyle, maxWidth: 260 }} placeholder="Filter by teacher or student…" value={assocQuery} onChange={(e) => setAssocQuery(e.target.value)} />
+          <h4 style={{ margin: 0 }}>Existing assignments ({associations.length} loaded)</h4>
+          <input style={{ ...inputStyle, maxWidth: 260 }} aria-label="Search assignments by teacher or student name" placeholder="Search teacher or student name…" value={assocQuery} onChange={(e) => { requests.current.list++; listQuery.current = e.target.value; setAssocLoading(true); setAssocQuery(e.target.value); }} />
         </div>
-        {assocLoading ? <p>Loading…</p> : associations.length === 0 ? (
-          <div className="info-box">No teacher-student assignments found.</div>
+        <p className="association-hint">Search checks teacher and student names within the first 100 assignments.</p>
+        {assocLoading ? <p>Loading…</p> : assocError ? (
+          <div className="error-box" role="alert">Could not load teacher assignments: {assocError} <button type="button" onClick={loadAssociations}>Retry</button></div>
+        ) : associations.length === 0 ? (
+          <div className="info-box">No teacher–student assignments found in these results.</div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {associations.map((a, i) => (
@@ -3969,8 +4251,8 @@ function TeacherStudentAssociationSection({ accessToken }) {
                   <strong>{a.teacher.username || "(unknown teacher)"}</strong>
                   <span style={{ margin: "0 8px", color: "var(--muted, #64748b)" }}>→</span>
                   <strong>{a.student.username || "(unknown student)"}</strong>
-                  <span style={{ color: "var(--muted, #64748b)", marginLeft: 6 }}>({a.student.grade || a.grade || "—"})</span>
-                  {a.subject && <span style={{ marginLeft: 6, fontSize: ".78rem", color: "var(--muted, #64748b)" }}>· {a.subject}</span>}
+                  <span style={{ color: "var(--muted, #64748b)", marginLeft: 6 }}>({a.student.grade || "Student grade unavailable"} · Board: {studentById[a.student.id]?.board || "unavailable"})</span>
+                  <span style={{ marginLeft: 6, fontSize: ".78rem", color: "var(--muted, #64748b)" }}>· Assignment grade: {a.grade || "not set"} · Subject: {a.subject || "not set"} · Section/group: {a.section || "not set"}</span>
                 </div>
                 <button
                   onClick={() => handleUnlink(a.id, a.student.username, a.teacher.username)}

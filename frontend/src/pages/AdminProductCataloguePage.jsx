@@ -105,7 +105,6 @@ export default function AdminProductCataloguePage({ user }) {
       <section className="premium-section">
         <div className="premium-header">
           <p className="eyebrow">Admin — Product Management</p>
-          <h2>📦 Product Catalogue</h2>
           <p>
             Grades 1–12 are always available to students — there is no
             grade-visibility toggle (removed 2026-08-27: a stale hidden flag

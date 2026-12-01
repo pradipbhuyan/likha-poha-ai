@@ -70,7 +70,7 @@ import ReportIssueModal from "./components/ReportIssueModal";
 import { FeedbackPromptProvider } from "./context/FeedbackPromptContext";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Users, GraduationCap, AlertTriangle, Atom, Microscope, FlaskConical, Briefcase, Landmark, ChevronDown, CreditCard, KeyRound, LogOut, School } from "lucide-react";
-import { PAGE_ICONS } from "./utils/pageIcons";
+import { ADMIN_PAGE_ICONS, ADMIN_TAB_ICONS, PAGE_ICONS } from "./utils/pageIcons";
 import UsagePage from "./pages/UsagePage";
 import ParentDashboardPage from "./pages/ParentDashboardPage";
 import AdminControlPage from "./pages/AdminControlPage";
@@ -124,6 +124,7 @@ import BlogPostPage from "./pages/BlogPostPage";
 import "./App.css";
 import { resolveSubscription, ACCESS_SOURCE, computeDaysRemaining } from "./utils/resolveSubscription";
 import { isPageBlockedForRole } from "./utils/pageAccess";
+import { ADMIN_CONTROL_BY_TAB, ADMIN_PAGE_KEYS, adminLocation, adminTab } from "./utils/adminNavigation";
 
 const PAGE_META = {
   dashboard: {
@@ -170,6 +171,7 @@ const PAGE_META = {
   },
   adminIssues: {
     title: "Product Bugs",
+    subtitle: "Review reported product issues.",
     icon: "🐛",
     roles: ["admin"],
   },
@@ -214,7 +216,7 @@ const PAGE_META = {
   ragUpload: {
     title: "RAG Upload",
     subtitle:
-      "Admin area for uploading textbook content into the AI knowledge base.",
+      "Upload textbook chapters, notes, worksheets, PDFs, documents, presentations and images into the AI knowledge base.",
     icon: "📤",
   },
   syllabusReview: {
@@ -253,9 +255,22 @@ const PAGE_META = {
     icon: "✨",
   },
   productCatalogue: {
-    label: "Product Catalogue",
+    title: "Product Catalogue",
+    subtitle: "Manage the product catalogue.",
     icon: "📦",
     roles: ["admin"],
+  },
+  lessonCardStyle: {
+    title: "Lesson Card Style",
+    subtitle: "Configure the appearance of lesson cards.",
+  },
+  lessonExperience: {
+    title: "Lesson Experience",
+    subtitle: "Manage the lesson experience.",
+  },
+  adminOperations: {
+    title: "Operations",
+    subtitle: "Review administrative operations and system health.",
   },
   cacheManagement: {
     title: "Cache & Question Bank",
@@ -419,6 +434,7 @@ function App() {
   const [showSignup, setShowSignup] = useState(false);
   const [signupInitialPlan, setSignupInitialPlan] = useState("free");
   const [activePage, setActivePage] = useState("dashboard");
+  const [currentAdminTab, setCurrentAdminTab] = useState(() => adminTab(window.location.search));
   // One-shot subject/chapter target for the next Lessons page mount — set by
   // openLessonForTopic(), read once by LessonsPage, then cleared. See
   // openLessonForTopic() below.
@@ -841,6 +857,17 @@ function App() {
        */
       if (isRecoveryFlow.current) return;
       setRoutePath(window.location.pathname);
+      const saved = localStorage.getItem("tutor_user");
+      try {
+        if (saved && JSON.parse(saved).role === "admin") {
+          const page = adminLocation(window.location.search) || window.history.state?.adminPage;
+          if (ADMIN_PAGE_KEYS.has(page)) {
+            setActivePage(page);
+            localStorage.setItem("tutor_active_page", page);
+          }
+          setCurrentAdminTab(adminTab(window.location.search));
+        }
+      } catch { /* leave existing navigation unchanged */ }
     }
 
     window.addEventListener("popstate", handlePopState);
@@ -919,7 +946,11 @@ function App() {
       const isBadPageForRole =
         (parsedUser.role === "admin" && savedPage === "dashboard") ||
         (parsedUser.role === "parent" && savedPage === "dashboard");
-      if (savedPage && !isBadPageForRole) {
+      const linkedAdminPage = parsedUser.role === "admin" ? adminLocation(window.location.search) : null;
+      if (linkedAdminPage) {
+        setActivePage(linkedAdminPage);
+        localStorage.setItem("tutor_active_page", linkedAdminPage);
+      } else if (savedPage && !isBadPageForRole) {
         setActivePage(savedPage);
       } else if (parsedUser.role === "admin") {
         setActivePage("adminControl");
@@ -1064,8 +1095,10 @@ function App() {
     localStorage.setItem("tutor_user", JSON.stringify(enrichedUser));
   
     if (enrichedUser.role === "admin") {
-      setActivePage("adminControl");
-      localStorage.setItem("tutor_active_page", "adminControl");
+      const destination = adminLocation(window.location.search) || "adminControl";
+      setCurrentAdminTab(adminTab(window.location.search));
+      setActivePage(destination);
+      localStorage.setItem("tutor_active_page", destination);
     } else if (enrichedUser.role === "parent") {
       setActivePage("parentDashboard");
       localStorage.setItem("tutor_active_page", "parentDashboard");
@@ -1243,8 +1276,25 @@ function App() {
     setShowLanding(false);  // skip landing page → go straight to login form
   }
 
-  function handlePageChange(page) {
+  function handlePageChange(page, options) {
     /** Switch pages, close mobile navigation, and remember the last selected page. */
+    if (user?.role === "admin" && ADMIN_PAGE_KEYS.has(page)) {
+      const url = new URL(window.location.href);
+      const previous = { ...window.history.state, adminPage: activePage };
+      window.history.replaceState(previous, "", window.location.href);
+      if (page === "adminControl") {
+        url.searchParams.delete("adminPage");
+        url.searchParams.set("tab", ADMIN_CONTROL_BY_TAB[options?.tab] ? options.tab : "overview");
+      } else {
+        url.searchParams.set("adminPage", page);
+        url.searchParams.delete("tab");
+      }
+      if (url.toString() !== window.location.href) {
+        window.history.pushState({ ...window.history.state, adminPage: page }, "", url.toString());
+      }
+      setCurrentAdminTab(adminTab(url.search));
+      window.dispatchEvent(new Event("admin-tab-navigation"));
+    }
     setActivePage(page);
     setMobileNavOpen(false);
     localStorage.setItem("tutor_active_page", page);
@@ -1894,7 +1944,11 @@ function App() {
   // via is_free_tier_user(), not by blocking UI access here.
   // ──────────────────────────────────────────────────────────────────────────
 
-  const pageMeta = PAGE_META[activePage] || PAGE_META.lessons;
+  const adminDestination = user?.role === "admin" && activePage === "adminControl"
+    ? ADMIN_CONTROL_BY_TAB[currentAdminTab] : null;
+  const pageMeta = adminDestination
+    ? { title: adminDestination.label, subtitle: adminDestination.description }
+    : PAGE_META[activePage] || PAGE_META.lessons;
 
   function renderPage() {
     /** Render the active page component while keeping all routing state inside the app shell. */
@@ -1911,11 +1965,11 @@ function App() {
       case "formulaSheet":
         return <FormulaSheetPage user={user} setActivePage={handlePageChange} />;
       case "adminControl":
-        return <AdminControlPage user={user} />;
+        return <AdminControlPage user={user} onNavigateTab={(tab) => handlePageChange("adminControl", { tab })} />;
       case "adminOperations":
         return <AdminOperationsPage user={user} />;
       case "adminQACenter":
-        return <AdminQACenterPage user={user} setActivePage={handlePageChange} />;
+        return <AdminQACenterPage user={user} setActivePage={handlePageChange} shellHeader />;
       case "adminIssues":
         return <AdminIssuesPage user={user} setActivePage={handlePageChange} />;
       case "adminFeedback":
@@ -2050,7 +2104,7 @@ function App() {
       case "unansweredReview":
         return <AdminUnansweredQuestionsPage user={user} />;
       case "lessonRepair":
-        return <AdminLessonRepairPage user={user} />;
+        return <AdminLessonRepairPage user={user} shellHeader />;
       case "lessonExperience":
         if (user?.role !== "admin") return null;
         return <AdminLessonExperiencePage user={user} />;
@@ -2070,7 +2124,7 @@ function App() {
   return (
     <ToastProvider>
     <FeedbackPromptProvider user={user}>
-    <div className="app-shell premium-app-shell">
+    <div className={`app-shell premium-app-shell${user?.role === "admin" ? " admin-app-shell" : ""}`}>
       <Sidebar
         activePage={activePage}
         setActivePage={handlePageChange}
@@ -2085,14 +2139,18 @@ function App() {
           <button
             className="mobile-menu-btn"
             aria-label="Open navigation menu"
+            aria-controls={user?.role === "admin" ? "admin-sidebar" : undefined}
+            aria-expanded={user?.role === "admin" ? mobileNavOpen : undefined}
             onClick={() => setMobileNavOpen(true)}
           >
             ☰
           </button>
           <div>
-            <h1>
+            <h1 id="admin-workspace-heading">
               {(() => {
-                const PageIcon = PAGE_ICONS[activePage];
+                const PageIcon = user?.role === "admin"
+                  ? (activePage === "adminControl" ? ADMIN_TAB_ICONS[currentAdminTab] : ADMIN_PAGE_ICONS[activePage]) || PAGE_ICONS[activePage]
+                  : PAGE_ICONS[activePage];
 
                 return (
                   <>

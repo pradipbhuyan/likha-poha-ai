@@ -291,6 +291,73 @@ describe("AdminViewAsUser — results + view-as", () => {
     expect(screen.getByTestId("view-as-idle")).toBeInTheDocument();
   });
 
+  test("exit posts target and clears the view even when audit request fails", async () => {
+    mockFetch.mockImplementation((url) => {
+      if (url.includes("user-search")) return jsonResponse({ users: [STUDENT] });
+      if (url.includes("log-impersonation")) return Promise.reject(new Error("synthetic audit failure"));
+      if (url.includes("view-as")) return jsonResponse({
+        success: true,
+        view_as: { user_id: "s1", username: "Akshita", role: "student" },
+        restrictions: ["read_only"],
+        banner: "Synthetic view",
+      });
+      return jsonResponse({});
+    });
+    render(<AdminViewAsUser accessToken="synthetic-token" />);
+    fireEvent.change(screen.getByTestId("view-as-search-input"), { target: { value: "Akshita" } });
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+    fireEvent.click(await screen.findByTestId("start-view-as-s1"));
+    await screen.findByTestId("view-as-banner");
+    fireEvent.click(screen.getByTestId("exit-view-as-btn"));
+
+    await waitFor(() => expect(screen.queryByTestId("view-as-banner")).not.toBeInTheDocument());
+    const call = mockFetch.mock.calls.find(([url]) => url.includes("log-impersonation-event"));
+    expect(call).toBeDefined();
+    expect(call[1]).toEqual({
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer synthetic-token" },
+      body: JSON.stringify({ event_type: "impersonation.ended", target_user_id: "s1" }),
+    });
+    expect(screen.getByTestId("view-as-idle")).toBeInTheDocument();
+  });
+
+  test("denied view-as response keeps search results and does not enter context", async () => {
+    mockFetch.mockImplementation((url) => {
+      if (url.includes("user-search")) return jsonResponse({ users: [STUDENT] });
+      if (url.includes("view-as")) return jsonResponse({
+        success: false, error: "Cannot view-as another admin.",
+      });
+      return jsonResponse({});
+    });
+    render(<AdminViewAsUser accessToken="synthetic-token" />);
+    fireEvent.change(screen.getByTestId("view-as-search-input"), { target: { value: "Akshita" } });
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+    fireEvent.click(await screen.findByTestId("start-view-as-s1"));
+
+    expect(await screen.findByText(/cannot view-as another admin/i)).toBeInTheDocument();
+    expect(screen.queryByTestId("view-as-banner")).not.toBeInTheDocument();
+    expect(screen.getByTestId("view-as-result-s1")).toBeInTheDocument();
+  });
+
+  test("view-as HTTP failure retains the selected result and displays the server error", async () => {
+    mockFetch.mockImplementation((url) => {
+      if (url.includes("user-search")) return jsonResponse({ users: [STUDENT] });
+      if (url.includes("/view-as/")) return Promise.resolve({
+        ok: false, status: 403, json: async () => ({ detail: "synthetic forbidden" }),
+      });
+      return jsonResponse({});
+    });
+    render(<AdminViewAsUser accessToken="synthetic-token" />);
+    fireEvent.change(screen.getByTestId("view-as-search-input"), { target: { value: "Akshita" } });
+    fireEvent.click(screen.getByRole("button", { name: /search/i }));
+    fireEvent.click(await screen.findByTestId("start-view-as-s1"));
+    expect(await screen.findByText(/synthetic forbidden/)).toBeInTheDocument();
+    expect(screen.getByTestId("view-as-result-s1")).toBeInTheDocument();
+    expect(screen.queryByTestId("view-as-banner")).not.toBeInTheDocument();
+    const call = mockFetch.mock.calls.find(([url]) => url.includes("/view-as/s1"));
+    expect(call[1].headers.Authorization).toBe("Bearer synthetic-token");
+  });
+
   test("view-as context shows restrictions panel", async () => {
     render(<AdminViewAsUser accessToken="tok" />);
     const input = screen.getByTestId("view-as-search-input");

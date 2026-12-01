@@ -411,17 +411,6 @@ function AdminSyllabusReviewPage({ user }) {
 
   return (
     <div className="premium-page admin-syllabus-review-page">
-      <section className="premium-section premium-rag-hero">
-        <div className="premium-header">
-          <p className="eyebrow">RAG Dropdown Validation</p>
-          <h2>Syllabus Review</h2>
-          <p>
-            Preview the exact chapter dropdowns students will see after RAG upload.
-            Review each class and subject, then save a clean approved list.
-          </p>
-        </div>
-      </section>
-
       {message && <div className="info-box">{message}</div>}
       {error && <div className="error-box">{error}</div>}
 
