@@ -1,0 +1,17 @@
+\set ON_ERROR_STOP on
+-- DO NOT EXECUTE: incomplete proposal with unresolved contracts.
+-- Fail closed before any stage can commit. Do not remove this guard until the
+-- entire migration package has been reconciled and independently reviewed.
+\echo 'ERROR: Future Skills migration package is incomplete; no SQL was run.'
+\quit 3
+\echo 'Future Skills release candidate: schema only; no seed and no publication'
+\ir 01_assessment.sql
+\ir 02_catalog.sql
+\ir 03_rubric_drafts.sql
+\ir 04_work.sql
+\ir 05_challenge_drafts.sql
+\ir 06_publication_lifecycle.sql
+\ir 06a_seed_audit.sql
+\ir 06b_admin_reads.sql
+\ir 07_content_import.sql
+\echo 'Schema stages committed. Run 08_verify_readonly.sql before any adapter enablement.'

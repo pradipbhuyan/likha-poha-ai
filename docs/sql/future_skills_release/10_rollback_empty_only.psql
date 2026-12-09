@@ -1,0 +1,95 @@
+\set ON_ERROR_STOP on
+-- Destructive schema rollback for an approved isolated target only. It refuses
+-- to run after any seed, assessment, workspace, publication or audit data.
+-- For populated systems use a reviewed forward fix or restore procedure.
+\if :{?confirm_empty_schema_rollback}
+\else
+  \echo 'ERROR: set confirm_empty_schema_rollback to YES'
+  \quit 3
+\endif
+select :'confirm_empty_schema_rollback' = 'YES' as rollback_confirmed \gset
+\if :rollback_confirmed
+\else
+  \echo 'ERROR: confirmation must be exactly YES'
+  \quit 3
+\endif
+
+begin;
+set local lock_timeout = '2s';
+set local statement_timeout = '30s';
+
+do $guard$
+begin
+  if exists (select 1 from public.future_skills_assessments)
+     or exists (select 1 from public.future_skills_workspaces)
+     or exists (select 1 from public.future_skills_submissions)
+     or exists (select 1 from public.future_skills_reviews)
+     or exists (select 1 from public.future_skills_review_audit)
+     or exists (select 1 from public.future_skills_admin_draft_history)
+     or exists (select 1 from public.future_skills_rubric_drafts)
+     or exists (select 1 from public.future_skills_rubric_draft_history)
+     or exists (select 1 from public.future_skills_challenge_versions)
+     or exists (select 1 from public.future_skills_rubric_versions)
+     or exists (select 1 from public.future_skills_publication_audit)
+     or exists (select 1 from public.future_skills_lifecycle_audit)
+     or exists (select 1 from public.future_skills_content_seed_audit) then
+    raise exception using errcode = '55000',
+      message = 'FSC_ROLLBACK_REFUSED non-empty Future Skills data';
+  end if;
+end
+$guard$;
+
+drop function if exists public.fsc_retire_challenge(uuid,text,integer);
+drop function if exists public.fsc_import_content_drafts(uuid,text,jsonb);
+drop function if exists public.fsc_admin_audit_read(uuid,integer,text);
+drop function if exists public.fsc_admin_analytics_read(uuid,integer);
+drop function if exists public.fsc_work_review_detail(uuid,uuid);
+drop function if exists public.fsc_work_review_search(uuid,text,text,text,uuid,integer,integer,integer,date,date);
+drop function if exists public.fsc_publish_challenge(uuid,text,integer,integer,jsonb,integer);
+drop function if exists public.fsc_publish_rubric(uuid,text,integer,integer,jsonb,integer);
+drop function if exists public.fsc_admin_draft(uuid,text,text,text,integer,integer,jsonb);
+drop function if exists public.fsc_admin_rubric(uuid,text,text,integer,integer,jsonb);
+drop function if exists public.fsc_work_review_queue(uuid);
+drop function if exists public.fsc_work_passport(uuid);
+drop function if exists public.fsc_work_review(uuid,uuid,jsonb,text);
+drop function if exists public.fsc_work_submit(uuid,text,integer,integer,text,integer);
+drop function if exists public.fsc_work_save(uuid,text,integer,text,integer,integer);
+drop function if exists public.fsc_work_read(uuid,text,integer,integer);
+drop function if exists public.fsc_work_resolve_version(uuid,text,integer);
+drop function if exists public.fsc_work_render(uuid);
+drop function if exists public.fsc_work_student_challenge(jsonb);
+drop function if exists public.fsc_work_authorize(uuid,integer);
+drop function if exists public.fsc_assessment_completion_recover(uuid,integer,text,jsonb);
+drop function if exists public.fsc_assessment_activate(uuid,uuid);
+drop function if exists public.fsc_assessment_complete(uuid,integer,text,integer,jsonb,jsonb,jsonb);
+drop function if exists public.fsc_assessment_read(uuid,text);
+
+drop table public.future_skills_content_seed_audit;
+drop table public.future_skills_lifecycle_audit;
+drop table public.future_skills_publication_audit;
+drop table public.future_skills_rubric_draft_history;
+drop table public.future_skills_rubric_drafts;
+drop table public.future_skills_rubric_editorial;
+drop table public.future_skills_admin_draft_history;
+drop table public.future_skills_review_audit;
+drop table public.future_skills_reviews;
+drop table public.future_skills_submissions;
+drop table public.future_skills_workspaces;
+drop table public.future_skills_challenge_editorial;
+drop table public.future_skills_challenge_versions;
+drop table public.future_skills_rubric_versions;
+drop table public.future_skills_assessments;
+
+drop function if exists public.fsc_publication_audit_immutable();
+drop function if exists public.fsc_rubric_history_immutable();
+drop function if exists public.fsc_challenge_rubric_binding();
+drop function if exists public.fsc_admin_draft_history_immutable();
+drop function if exists public.fsc_work_protect_history();
+drop function if exists public.fsc_work_protect_workspace_binding();
+drop function if exists public.fsc_validate_assessment_path();
+drop function if exists public.fsc_catalog_protect_rubric();
+drop function if exists public.fsc_catalog_protect_published();
+drop function if exists public.fsc_assessment_profile_grade(uuid);
+drop function if exists public.fsc_assessment_protect_completed();
+
+commit;

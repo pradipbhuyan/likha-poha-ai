@@ -1,0 +1,113 @@
+.ev-workspace, .ev-timeline-review {
+  color: #172b32;
+  background: #f8fffc;
+  border: 1px solid #47766b;
+  border-radius: 1rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.ev-workspace fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.ev-workspace label {
+  display: grid;
+  gap: .35rem;
+  font-weight: 600;
+  margin-block: 1rem;
+}
+
+.ev-workspace input, .ev-workspace textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  color: #172b32;
+  background: #fff;
+  border: 1px solid #47766b;
+  border-radius: .4rem;
+  padding: .6rem;
+}
+
+.ev-workspace textarea { min-height: 5rem; }
+.ev-timeline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+}
+.ev-timeline li {
+  flex: 1 1 12rem;
+  min-width: 0;
+  background: #fff;
+  color: #172b32;
+  border: 2px solid #71958c;
+  border-radius: .65rem;
+  padding: .75rem;
+}
+.ev-timeline li p { margin: .5rem 0; }
+.ev-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.ev-workspace button {
+  min-height: 44px;
+  white-space: normal;
+}
+.ev-workspace .ev-select {
+  text-align: left;
+  width: 100%;
+  background: #e5f5ee;
+  color: #143a2d;
+  border: 2px solid #47766b;
+}
+.ev-workspace .ev-select[aria-pressed="true"] {
+  background: #164e3c;
+  color: #fff;
+  border-color: #164e3c;
+}
+.ev-workspace :focus-visible {
+  outline: 3px solid #b24c00;
+  outline-offset: 3px;
+}
+.ev-editor {
+  margin-block: 1rem;
+  padding: 1rem;
+  background: #edf7f1;
+  border: 2px solid #47766b;
+  border-radius: .65rem;
+}
+
+/* Global dark-mode typography uses light text; keep all Enterprise surfaces dark. */
+body.dark-mode .fs-student .ev-workspace,
+body.dark-mode .fs-student .ev-timeline-review {
+  background: #102b29;
+  color: #f8fafc;
+  border-color: #8dcbb8;
+}
+body.dark-mode .fs-student .ev-timeline li,
+body.dark-mode .fs-student .ev-editor {
+  background: #193c36;
+  color: #f8fafc;
+  border-color: #8dcbb8;
+}
+body.dark-mode .fs-student .ev-workspace h4,
+body.dark-mode .fs-student .ev-workspace h5,
+body.dark-mode .fs-student .ev-timeline-review h5 {
+  color: #f8fafc !important;
+}
+body.dark-mode .fs-student .ev-workspace .ev-select {
+  background: #254a42;
+  color: #fff;
+  border-color: #8dcbb8;
+}
+body.dark-mode .fs-student .ev-workspace .ev-select[aria-pressed="true"] {
+  background: #075c43;
+  color: #fff;
+  border-color: #facc15;
+}
+body.dark-mode .fs-student .ev-workspace :focus-visible {
+  outline-color: #facc15;
+}

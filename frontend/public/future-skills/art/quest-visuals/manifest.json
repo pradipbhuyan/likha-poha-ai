@@ -1,0 +1,367 @@
+{
+  "version": "2026-12-05",
+  "type": "quest-visual-candidates",
+  "notice": "Artwork establishing-shot crops from six original standalone GPT-generated world illustrations. Mappings are suggested; verify real challenge id, version and subject. No assessment answers appear in these images. Three Analysis titles were unavailable and must be resolved from the repository catalog. This pack does not add question-specific diagrams or interactive flows.",
+  "assets": [
+    {
+      "world": "ai-city",
+      "worldName": "AI City",
+      "questPosition": 1,
+      "suggestedSlug": "design-my-study-planner-app",
+      "suggestedTitle": "Design My Study Planner App",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/ai-city/quest-01.webp",
+      "mobileWebp": "quest-visuals/ai-city/quest-01-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from AI City; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.79,
+        0.36
+      ]
+    },
+    {
+      "world": "ai-city",
+      "worldName": "AI City",
+      "questPosition": 2,
+      "suggestedSlug": "teach-a-robot-a-route",
+      "suggestedTitle": "Teach a Robot a Route",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/ai-city/quest-02.webp",
+      "mobileWebp": "quest-visuals/ai-city/quest-02-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from AI City; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.68,
+        0.59
+      ]
+    },
+    {
+      "world": "ai-city",
+      "worldName": "AI City",
+      "questPosition": 3,
+      "suggestedSlug": "build-a-responsible-ai-helper",
+      "suggestedTitle": "Build a Responsible AI Helper",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/ai-city/quest-03.webp",
+      "mobileWebp": "quest-visuals/ai-city/quest-03-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from AI City; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.19,
+        0.74
+      ]
+    },
+    {
+      "world": "ai-city",
+      "worldName": "AI City",
+      "questPosition": 4,
+      "suggestedSlug": "spot-the-ai-mistake",
+      "suggestedTitle": "Spot the AI Mistake",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/ai-city/quest-04.webp",
+      "mobileWebp": "quest-visuals/ai-city/quest-04-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from AI City; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.5,
+        0.33
+      ]
+    },
+    {
+      "world": "imagination-island",
+      "worldName": "Imagination Island",
+      "questPosition": 1,
+      "suggestedSlug": "redesign-the-school-bag",
+      "suggestedTitle": "Redesign the School Bag",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/imagination-island/quest-01.webp",
+      "mobileWebp": "quest-visuals/imagination-island/quest-01-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Imagination Island; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.82,
+        0.72
+      ]
+    },
+    {
+      "world": "imagination-island",
+      "worldName": "Imagination Island",
+      "questPosition": 2,
+      "suggestedSlug": "invent-a-learning-game",
+      "suggestedTitle": "Invent a Learning Game",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/imagination-island/quest-02.webp",
+      "mobileWebp": "quest-visuals/imagination-island/quest-02-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Imagination Island; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.19,
+        0.68
+      ]
+    },
+    {
+      "world": "imagination-island",
+      "worldName": "Imagination Island",
+      "questPosition": 3,
+      "suggestedSlug": "design-an-inclusive-classroom",
+      "suggestedTitle": "Design an Inclusive Classroom",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/imagination-island/quest-03.webp",
+      "mobileWebp": "quest-visuals/imagination-island/quest-03-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Imagination Island; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.51,
+        0.35
+      ]
+    },
+    {
+      "world": "imagination-island",
+      "worldName": "Imagination Island",
+      "questPosition": 4,
+      "suggestedSlug": "three-ways-to-save-water",
+      "suggestedTitle": "Three Ways to Save Water",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/imagination-island/quest-04.webp",
+      "mobileWebp": "quest-visuals/imagination-island/quest-04-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Imagination Island; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.71,
+        0.48
+      ]
+    },
+    {
+      "world": "communication-bridge",
+      "worldName": "Communication Bridge",
+      "questPosition": 1,
+      "suggestedSlug": "explain-it-simply",
+      "suggestedTitle": "Explain It Simply",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/communication-bridge/quest-01.webp",
+      "mobileWebp": "quest-visuals/communication-bridge/quest-01-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Communication Bridge; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.16,
+        0.3
+      ]
+    },
+    {
+      "world": "communication-bridge",
+      "worldName": "Communication Bridge",
+      "questPosition": 2,
+      "suggestedSlug": "listen-before-recommending",
+      "suggestedTitle": "Listen Before Recommending",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/communication-bridge/quest-02.webp",
+      "mobileWebp": "quest-visuals/communication-bridge/quest-02-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Communication Bridge; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.8,
+        0.4
+      ]
+    },
+    {
+      "world": "communication-bridge",
+      "worldName": "Communication Bridge",
+      "questPosition": 3,
+      "suggestedSlug": "one-minute-idea-pitch",
+      "suggestedTitle": "One-Minute Idea Pitch",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/communication-bridge/quest-03.webp",
+      "mobileWebp": "quest-visuals/communication-bridge/quest-03-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Communication Bridge; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.18,
+        0.72
+      ]
+    },
+    {
+      "world": "communication-bridge",
+      "worldName": "Communication Bridge",
+      "questPosition": 4,
+      "suggestedSlug": "handle-the-customer-objection",
+      "suggestedTitle": "Handle the Customer Objection",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/communication-bridge/quest-04.webp",
+      "mobileWebp": "quest-visuals/communication-bridge/quest-04-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Communication Bridge; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.75,
+        0.75
+      ]
+    },
+    {
+      "world": "enterprise-village",
+      "worldName": "Enterprise Village",
+      "questPosition": 1,
+      "suggestedSlug": "plan-a-class-activity",
+      "suggestedTitle": "Plan a Class Activity",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/enterprise-village/quest-01.webp",
+      "mobileWebp": "quest-visuals/enterprise-village/quest-01-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Enterprise Village; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.77,
+        0.73
+      ]
+    },
+    {
+      "world": "enterprise-village",
+      "worldName": "Enterprise Village",
+      "questPosition": 2,
+      "suggestedSlug": "price-a-school-fair-product",
+      "suggestedTitle": "Price a School-Fair Product",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/enterprise-village/quest-02.webp",
+      "mobileWebp": "quest-visuals/enterprise-village/quest-02-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Enterprise Village; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.22,
+        0.37
+      ]
+    },
+    {
+      "world": "enterprise-village",
+      "worldName": "Enterprise Village",
+      "questPosition": 3,
+      "suggestedSlug": "the-rs-500-mini-business",
+      "suggestedTitle": "The Rs 500 Mini Business",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/enterprise-village/quest-03.webp",
+      "mobileWebp": "quest-visuals/enterprise-village/quest-03-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Enterprise Village; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.21,
+        0.74
+      ]
+    },
+    {
+      "world": "enterprise-village",
+      "worldName": "Enterprise Village",
+      "questPosition": 4,
+      "suggestedSlug": "discover-a-community-need",
+      "suggestedTitle": "Discover a Community Need",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/enterprise-village/quest-04.webp",
+      "mobileWebp": "quest-visuals/enterprise-village/quest-04-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Enterprise Village; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.51,
+        0.34
+      ]
+    },
+    {
+      "world": "discovery-observatory",
+      "worldName": "Discovery Observatory",
+      "questPosition": 1,
+      "suggestedSlug": "analysis-quest-1",
+      "suggestedTitle": null,
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/discovery-observatory/quest-01.webp",
+      "mobileWebp": "quest-visuals/discovery-observatory/quest-01-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Discovery Observatory; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.14,
+        0.65
+      ]
+    },
+    {
+      "world": "discovery-observatory",
+      "worldName": "Discovery Observatory",
+      "questPosition": 2,
+      "suggestedSlug": "analysis-quest-2",
+      "suggestedTitle": null,
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/discovery-observatory/quest-02.webp",
+      "mobileWebp": "quest-visuals/discovery-observatory/quest-02-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Discovery Observatory; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.16,
+        0.33
+      ]
+    },
+    {
+      "world": "discovery-observatory",
+      "worldName": "Discovery Observatory",
+      "questPosition": 3,
+      "suggestedSlug": "analysis-quest-3",
+      "suggestedTitle": null,
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/discovery-observatory/quest-03.webp",
+      "mobileWebp": "quest-visuals/discovery-observatory/quest-03-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Discovery Observatory; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.81,
+        0.35
+      ]
+    },
+    {
+      "world": "discovery-observatory",
+      "worldName": "Discovery Observatory",
+      "questPosition": 4,
+      "suggestedSlug": "the-water-leak-detective",
+      "suggestedTitle": "The Water Leak Detective",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/discovery-observatory/quest-04.webp",
+      "mobileWebp": "quest-visuals/discovery-observatory/quest-04-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Discovery Observatory; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.7,
+        0.58
+      ]
+    },
+    {
+      "world": "teamwork-base",
+      "worldName": "Teamwork Base",
+      "questPosition": 1,
+      "suggestedSlug": "two-teammates-disagree",
+      "suggestedTitle": "Two Teammates Disagree",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/teamwork-base/quest-01.webp",
+      "mobileWebp": "quest-visuals/teamwork-base/quest-01-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Teamwork Base; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.81,
+        0.39
+      ]
+    },
+    {
+      "world": "teamwork-base",
+      "worldName": "Teamwork Base",
+      "questPosition": 2,
+      "suggestedSlug": "make-a-team-plan",
+      "suggestedTitle": "Make a Team Plan",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/teamwork-base/quest-02.webp",
+      "mobileWebp": "quest-visuals/teamwork-base/quest-02-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Teamwork Base; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.73,
+        0.78
+      ]
+    },
+    {
+      "world": "teamwork-base",
+      "worldName": "Teamwork Base",
+      "questPosition": 3,
+      "suggestedSlug": "lead-a-project-retrospective",
+      "suggestedTitle": "Lead a Project Retrospective",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/teamwork-base/quest-03.webp",
+      "mobileWebp": "quest-visuals/teamwork-base/quest-03-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Teamwork Base; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.2,
+        0.72
+      ]
+    },
+    {
+      "world": "teamwork-base",
+      "worldName": "Teamwork Base",
+      "questPosition": 4,
+      "suggestedSlug": "make-an-inclusive-decision",
+      "suggestedTitle": "Make an Inclusive Decision",
+      "mustVerifyCatalogBinding": true,
+      "desktopWebp": "quest-visuals/teamwork-base/quest-04.webp",
+      "mobileWebp": "quest-visuals/teamwork-base/quest-04-mobile.webp",
+      "altGuidance": "Decorative illustrated scene from Teamwork Base; use empty alt if the visible quest name conveys the same information.",
+      "sceneCenter": [
+        0.74,
+        0.22
+      ]
+    }
+  ]
+}

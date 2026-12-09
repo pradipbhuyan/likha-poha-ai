@@ -792,11 +792,9 @@ function RagUploadPage({ user }) {
 
   async function pollRagJob(jobId, onUpdate) {
     /** Poll one background job until it reaches a terminal state. */
-    let latestJob = null;
-
     for (let attempt = 0; attempt < 720; attempt += 1) {
       const result = await getRagUploadJob(jobId, user.accessToken);
-      latestJob = result.job;
+      const latestJob = result.job;
       onUpdate(latestJob);
       await loadRagJobs();
 

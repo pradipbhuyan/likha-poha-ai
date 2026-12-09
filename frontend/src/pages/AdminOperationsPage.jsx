@@ -238,13 +238,13 @@ export default function AdminOperationsPage() {
     setExpiryStatus(es);
     setErrors(errs);
     setLoading(false);
-  }, [days, refreshKey]);
+  }, [days]);
 
   useEffect(() => {
     const requests = requestId;
     fetchAll();
     return () => { requests.current++; };
-  }, [fetchAll]);
+  }, [fetchAll, refreshKey]);
 
   const handleRunExpiryJob = async () => {
     if (expiryRunLock.current) return;

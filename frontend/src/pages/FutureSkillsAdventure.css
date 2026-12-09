@@ -1,0 +1,96 @@
+.fs-student {
+  --adventure-panel: #f4f8ff;
+  --adventure-border: #d8e6fa;
+  --adventure-muted: #415571;
+  --adventure-navy: #102c58;
+}
+body.dark-mode .fs-student {
+  --adventure-panel: #1c304a;
+  --adventure-border: #456280;
+  --adventure-muted: #c1d0e2;
+  --adventure-navy: #e6f1ff;
+}
+.fs-student .fs-journey-nav { align-items: center; }
+.fs-student .fs-journey-nav button { min-width: 120px; }
+.fs-student .fs-eyebrow { color: var(--adventure-muted); font-size: .72rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.fs-student .fs-adventure { display: grid; gap: 1.25rem; }
+.fs-student .fs-passport-hero, .fs-student .fs-quest-hero, .fs-student .fs-result-hero {
+  border-radius: 1.2rem; padding: clamp(1.2rem, 4vw, 2.4rem);
+  background: linear-gradient(115deg, #102b59, #174da0); color: #fff;
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  overflow: hidden; position: relative;
+}
+.fs-student .fs-passport-hero::after, .fs-student .fs-quest-hero::after, .fs-student .fs-result-hero::after {
+  content: ""; position: absolute; width: 250px; height: 250px; right: -75px; top: -130px;
+  border: 32px solid rgba(255,255,255,.08); border-radius: 50%; pointer-events: none;
+}
+.fs-student .fs-passport-hero h3, .fs-student .fs-quest-hero h3, .fs-student .fs-result-hero h3 { color: #fff; font-size: clamp(1.7rem, 4vw, 2.5rem); line-height: 1.1; margin: .4rem 0; }
+.fs-student .fs-passport-hero p, .fs-student .fs-quest-hero p, .fs-student .fs-result-hero p { color: #e4efff; max-width: 620px; }
+.fs-student .fs-passport-hero .fs-eyebrow, .fs-student .fs-quest-hero .fs-eyebrow, .fs-student .fs-result-hero .fs-eyebrow { color: #b8d5ff; }
+.fs-student .fs-hero-stats { display: flex; flex-wrap: wrap; gap: .7rem; margin: 1.2rem 0; }
+.fs-student .fs-hero-stats span { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: .7rem; padding: .65rem .9rem; }
+.fs-student .fs-hero-stats strong { font-size: 1.4rem; }
+.fs-student .fs-explorer-emblem { flex: 0 0 150px; width: 150px; height: 150px; display: grid; place-items: center; border: 2px solid #8fc3ff; border-radius: 50%; color: #fff; background: radial-gradient(circle, #357de2, #173b75); box-shadow: 0 0 0 14px rgba(255,255,255,.08); }
+.fs-student .fs-explorer-emblem span { position: absolute; transform: translate(58px,-52px); color: #ffe28d; font-size: 1.8rem; }
+.fs-student .fs-path-banner { display: flex; align-items: center; gap: 1rem; padding: 1.1rem 1.3rem; margin: 1rem 0; border: 1px solid var(--adventure-border); border-radius: 1rem; background: var(--adventure-panel); }
+.fs-student .fs-path-banner h3, .fs-student .fs-path-banner h4, .fs-student .fs-path-banner p { margin: .2rem 0; }
+.fs-student .fs-adventure-section { padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--adventure-border); border-radius: 1.1rem; background: var(--fs-surface); }
+.fs-student .fs-section-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.fs-student .fs-section-heading h3 { font-size: 1.45rem; margin: .25rem 0; }
+.fs-student .fs-section-heading p { margin: .3rem 0; color: var(--adventure-muted); }
+.fs-student .fs-section-heading > svg { color: var(--fs-accent); }
+.fs-student .fs-world-grid, .fs-student .fs-badge-grid, .fs-student .fs-quest-grid, .fs-student .fs-completed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: .9rem; }
+.fs-student .fs-world-card, .fs-student .fs-badge-card, .fs-student .fs-quest-card, .fs-student .fs-completed-card { position: relative; min-width: 0; margin: 0; border: 1px solid var(--adventure-border); border-radius: 1rem; background: var(--adventure-panel); overflow: hidden; }
+.fs-student .fs-world-card { padding: 1.1rem; display: flex; flex-direction: column; align-items: flex-start; }
+.fs-student .fs-world-card h4, .fs-student .fs-badge-card h4, .fs-student .fs-quest-card h4 { font-size: 1.1rem; margin: .35rem 0; }
+.fs-student .fs-world-card p:not(.fs-eyebrow), .fs-student .fs-quest-card p, .fs-student .fs-badge-card p { line-height: 1.45; }
+.fs-student .fs-world-card button { margin-top: auto; }
+.fs-student .fs-world-icon { display: inline-grid; place-items: center; flex: 0 0 auto; width: 58px; height: 58px; border-radius: 1rem; background: var(--world-bg, #dbeafe); color: var(--world-color, #2563eb); }
+.fs-student .fs-world-creativity { --world-color: #aa5108; --world-bg: #fff0d1; }
+.fs-student .fs-world-communication { --world-color: #a12c53; --world-bg: #ffe4ed; }
+.fs-student .fs-world-enterprise { --world-color: #126a55; --world-bg: #d7f8eb; }
+.fs-student .fs-world-analysis { --world-color: #11678b; --world-bg: #d9f4ff; }
+.fs-student .fs-world-collaboration { --world-color: #7b4a19; --world-bg: #ffedda; }
+.fs-student .fs-world-orbit { position: absolute; right: 1rem; top: 1rem; font-size: 2rem; color: var(--world-color, #2563eb); opacity: .45; }
+.fs-student .fs-state { font-weight: 700; color: var(--adventure-navy); }
+.fs-student .fs-interest-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .75rem; }
+.fs-student .fs-interest-grid article { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .85rem; background: var(--adventure-panel); border-color: var(--adventure-border); }
+.fs-student .fs-interest-grid article > div { min-width: 0; flex: 1; }
+.fs-student .fs-interest-grid h4 { margin: 0 0 .4rem; font-size: .95rem; }
+.fs-student .fs-interest-grid meter { width: 100%; height: .7rem; accent-color: var(--fs-accent); }
+.fs-student .fs-interest-grid small { color: var(--adventure-muted); }
+.fs-student .fs-badge-card { display: flex; gap: 1rem; padding: 1rem; }
+.fs-student .fs-badge-art { display: grid; place-items: center; width: 64px; height: 72px; flex: 0 0 64px; background: #fcd878; color: #684000; clip-path: polygon(50% 0, 95% 18%, 95% 68%, 50% 100%, 5% 68%, 5% 18%); font-size: 1.8rem; font-weight: 800; }
+.fs-student .fs-badge-card.locked .fs-badge-art { background: #d9e3ee; color: #53667d; }
+.fs-student .fs-quest-grid { margin-top: 1rem; }
+.fs-student .fs-card .fs-quest-card { padding: 0; }
+.fs-student .fs-quest-art { min-height: 105px; display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.2rem; background: var(--world-bg, #dbeafe); color: var(--world-color, #2563eb); }
+.fs-student .fs-quest-art .fs-world-icon { background: rgba(255,255,255,.72); width: 72px; height: 72px; }
+.fs-student .fs-quest-art > span { font-size: 1.6rem; }
+.fs-student .fs-quest-body { padding: 1rem 1.2rem 1.2rem; }
+.fs-student .fs-quest-meta { color: var(--adventure-muted); text-transform: capitalize; font-size: .9rem; }
+.fs-student .fs-completed-card { display: flex; gap: 1rem; padding: 1rem; }
+.fs-student .fs-completed-card h4 { margin: .2rem 0; }
+.fs-student .fs-result-hero { justify-content: flex-start; gap: clamp(1rem, 3vw, 2.5rem); }
+.fs-student .fs-result-emblem {
+  display: grid; place-items: center; flex: 0 0 140px; width: 140px; height: 156px;
+  clip-path: polygon(50% 0, 94% 16%, 94% 68%, 50% 100%, 6% 68%, 6% 16%);
+  background: linear-gradient(145deg, #fff3b1, #f6c342 60%, #ce8b12);
+  color: #6c4600; font-size: 4.5rem; text-shadow: 0 2px #fff7;
+}
+.fs-student .fs-result-copy { min-width: 0; flex: 1; position: relative; z-index: 1; }
+.fs-student .fs-result-score { display: inline-flex; align-items: baseline; gap: .7rem; padding: .5rem 1rem; border-radius: .75rem; background: rgba(255,255,255,.15); }
+.fs-student .fs-result-score span { font-weight: 700; font-size: .9rem; }
+.fs-student .fs-result-score strong { font-size: 2.3rem; line-height: 1.1; color: white; }
+.fs-student .fs-result-earned { display: table; padding: .5rem .8rem; border: 1px solid #f9d676; border-radius: .7rem; background: #ffffff18; font-weight: 800; }
+.fs-student .fs-result-hero .fs-secondary { color: #fff; background: transparent; border-color: #9dc5f7; }
+.fs-student.fs-older .fs-world-card, .fs-student.fs-older .fs-quest-card { border-radius: .75rem; }
+@media (max-width: 600px) {
+  .fs-student .fs-passport-hero, .fs-student .fs-quest-hero, .fs-student .fs-result-hero { align-items: flex-start; flex-direction: column; }
+  .fs-student .fs-explorer-emblem { width: 90px; height: 90px; flex-basis: 90px; }
+  .fs-student .fs-journey-nav button { min-width: 0; flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fs-student .fs-world-card, .fs-student .fs-quest-card { transition: transform .18s ease, box-shadow .18s ease; }
+  .fs-student .fs-world-card:hover, .fs-student .fs-quest-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(22,61,113,.12); }
+}

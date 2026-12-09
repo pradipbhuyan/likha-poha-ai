@@ -1,0 +1,82 @@
+[
+  {
+    "id": "T01", "version": 2, "question_bank_version": 1, "grade_min": 5, "grade_max": 12, "status": "draft",
+    "questions": [
+      {
+        "id": "T01-V2-Q1", "question_version": 1, "challenge_id": "T01", "challenge_version": 2,
+        "type": "SCENARIO_CHOICE", "grade_min": 5, "grade_max": 12, "status": "draft",
+        "scenario": "Fictional classroom evidence: 20 students were surveyed. 12 bring reusable bottles; 8 do not. An AI says: 'All 20 students use reusable bottles. The survey proves bottles eliminated all waste.'",
+        "prompt": "Which claim is contradicted by the survey?",
+        "options": [{"id": "a", "label": "All 20 students use reusable bottles."}, {"id": "b", "label": "Twelve students use reusable bottles."}, {"id": "c", "label": "Eight students do not use reusable bottles."}],
+        "answer_key": "a", "scoring_rule": "ALL_OR_NOTHING",
+        "explanation": "The survey says 12 of 20 use reusable bottles, not all 20."
+      },
+      {
+        "id": "T01-V2-Q2", "question_version": 1, "challenge_id": "T01", "challenge_version": 2,
+        "type": "MULTIPLE_CHOICE", "grade_min": 5, "grade_max": 12, "status": "draft",
+        "scenario": "Fictional classroom evidence: 20 students were surveyed. 12 bring reusable bottles; 8 do not. An AI says: 'All 20 students use reusable bottles. The survey proves bottles eliminated all waste.'",
+        "prompt": "Using the classroom survey, select every statement supported by the evidence.",
+        "options": [{"id": "a", "label": "12 of the 20 surveyed students bring reusable bottles."}, {"id": "b", "label": "8 surveyed students do not bring reusable bottles."}, {"id": "c", "label": "The school produces no waste."}, {"id": "d", "label": "Every student in the school was surveyed."}],
+        "answer_key": ["a", "b"], "scoring_rule": "ALL_OR_NOTHING",
+        "explanation": "The survey records 12 and 8 students; it does not measure all school waste or all students."
+      },
+      {
+        "id": "T01-V2-Q3", "question_version": 1, "challenge_id": "T01", "challenge_version": 2,
+        "type": "SINGLE_CHOICE", "grade_min": 5, "grade_max": 12, "status": "draft",
+        "scenario": "Fictional classroom evidence: 20 students were surveyed. 12 bring reusable bottles; 8 do not. An AI says: 'All 20 students use reusable bottles. The survey proves bottles eliminated all waste.'",
+        "prompt": "Which correction is supported by the survey?",
+        "options": [{"id": "a", "label": "12 of 20 surveyed students bring reusable bottles; the survey does not measure waste."}, {"id": "b", "label": "All students bring reusable bottles and the school has no waste."}, {"id": "c", "label": "No student brings a reusable bottle."}],
+        "answer_key": "a", "scoring_rule": "ALL_OR_NOTHING",
+        "explanation": "The correction reports the observed count and does not claim the survey measured waste."
+      },
+      {
+        "id": "T01-V2-Q4", "question_version": 1, "challenge_id": "T01", "challenge_version": 2,
+        "type": "SEQUENCING", "grade_min": 5, "grade_max": 12, "status": "draft",
+        "prompt": "Order these steps for responsibly checking an AI answer before sharing it.",
+        "items": [{"id": "correct", "label": "Correct unsupported claims before sharing"}, {"id": "claims", "label": "Identify the claims"}, {"id": "evidence", "label": "Compare claims with the evidence"}],
+        "answer_key": ["claims", "evidence", "correct"], "scoring_rule": "ALL_OR_NOTHING",
+        "explanation": "Identify claims, compare them with evidence, then correct unsupported claims before sharing."
+      }
+    ]
+  },
+  {
+    "id": "P01", "version": 2, "question_bank_version": 1, "grade_min": 5, "grade_max": 12, "status": "draft",
+    "questions": [
+      {
+        "id": "P01-V2-Q1", "question_version": 1, "challenge_id": "P01", "challenge_version": 2,
+        "type": "SCENARIO_CHOICE", "grade_min": 5, "grade_max": 12, "status": "draft",
+        "scenario": "Fictional school meter readings: Monday 100 litres, Tuesday 100 litres, Wednesday 160 litres. Wednesday included extra cleaning. No pipe inspection has yet been done.",
+        "prompt": "Which observation is supported by the readings?",
+        "options": [{"id": "a", "label": "Wednesday's recorded use was 60 litres higher than Tuesday's."}, {"id": "b", "label": "A leak has definitely been found."}, {"id": "c", "label": "The extra cleaning definitely caused the entire increase."}],
+        "answer_key": "a", "scoring_rule": "ALL_OR_NOTHING",
+        "explanation": "160 minus 100 is 60 litres. The readings alone do not establish the cause."
+      },
+      {
+        "id": "P01-V2-Q2", "question_version": 1, "challenge_id": "P01", "challenge_version": 2,
+        "type": "MULTIPLE_CHOICE", "grade_min": 5, "grade_max": 12, "status": "draft",
+        "scenario": "Fictional school meter readings: Monday 100 litres, Tuesday 100 litres, Wednesday 160 litres. Wednesday included extra cleaning. No pipe inspection has yet been done.",
+        "prompt": "Which actions would help investigate the higher reading? Select all that apply.",
+        "options": [{"id": "a", "label": "Check the meter when all taps are closed."}, {"id": "b", "label": "Compare readings on similar days and record cleaning."}, {"id": "c", "label": "Declare a leak proven without checking."}, {"id": "d", "label": "Ignore the readings and guess."}],
+        "answer_key": ["a", "b"], "scoring_rule": "ALL_OR_NOTHING",
+        "explanation": "A closed-tap check and comparable readings can provide further evidence; guessing cannot."
+      },
+      {
+        "id": "P01-V2-Q3", "question_version": 1, "challenge_id": "P01", "challenge_version": 2,
+        "type": "MATCHING", "grade_min": 5, "grade_max": 12, "status": "draft",
+        "prompt": "Match each statement to its kind.",
+        "left": [{"id": "reading", "label": "Wednesday's meter reading was 160 litres."}, {"id": "cause", "label": "A leak may explain the higher reading."}],
+        "right": [{"id": "observation", "label": "Observation"}, {"id": "inference", "label": "Inference"}],
+        "answer_key": {"reading": "observation", "cause": "inference"}, "scoring_rule": "ALL_OR_NOTHING",
+        "explanation": "The reading is recorded evidence; a possible leak is an inference that needs testing."
+      },
+      {
+        "id": "P01-V2-Q4", "question_version": 1, "challenge_id": "P01", "challenge_version": 2,
+        "type": "OBJECTIVE_SHORT_TEXT", "grade_min": 5, "grade_max": 12, "status": "draft",
+        "scenario": "Fictional school meter readings: Monday 100 litres, Tuesday 100 litres, Wednesday 160 litres.",
+        "prompt": "How many litres higher was Wednesday's reading than Tuesday's? Write the number.",
+        "answer_key": ["60", "sixty"], "scoring_rule": "ALL_OR_NOTHING",
+        "explanation": "Wednesday's 160 litres minus Tuesday's 100 litres equals 60 litres."
+      }
+    ]
+  }
+]

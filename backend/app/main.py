@@ -124,6 +124,8 @@ from app.routes.lesson_repair import router as lesson_repair_router
 from app.routes.ai_studio import router as ai_studio_router
 from app.routes.exam_prep import router as exam_prep_router, admin_router as exam_prep_admin_router
 from app.routes.study_planner import router as study_planner_router
+from app.routes.future_skills import router as future_skills_router
+from app.routes.future_skills_admin import router as future_skills_admin_router
 from app.routes.lesson_lab import router as lesson_lab_router
 from app.routes.lesson_experience import router as lesson_experience_router
 
@@ -586,6 +588,8 @@ app.include_router(
 app.include_router(exam_prep_router)
 app.include_router(exam_prep_admin_router)
 app.include_router(study_planner_router)
+app.include_router(future_skills_router)
+app.include_router(future_skills_admin_router)
 
 @app.get("/api/platform-settings/lesson-card")
 def get_lesson_card_settings_public():

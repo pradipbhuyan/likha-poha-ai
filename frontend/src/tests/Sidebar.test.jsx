@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import Sidebar from "../components/Sidebar";
+
+beforeEach(() => vi.stubEnv("VITE_FUTURE_SKILLS_STUDENT_VISIBLE", "true"));
+afterEach(() => vi.unstubAllEnvs());
 
 function renderSidebar(user, activePage = "dashboard", { mobileNavOpen = false } = {}) {
   /** Render the shared sidebar with minimal shell callbacks. */
@@ -36,6 +39,7 @@ const STUDENT_PAGE_ORDER = [
   "Lessons",
   "Ask Doubt",
   "Likha Voice Tutor",
+  "Skills for the Future",
   "Mock Test",
   "Exam Prep Center",
   "Board Papers",
@@ -48,6 +52,37 @@ const STUDENT_PAGE_ORDER = [
   "Subscription",
   "Change Password",
 ];
+
+describe("Sidebar Future Skills access", () => {
+  test("hides the student link when visibility is disabled", () => {
+    vi.stubEnv("VITE_FUTURE_SKILLS_STUDENT_VISIBLE", "");
+    renderSidebar({ role: "student", username: "Student", grade: "Grade 8", is_test_account: true });
+    expect(screen.queryByRole("button", { name: "Skills for the Future" })).not.toBeInTheDocument();
+  });
+
+  test.each([5, 6, 7, 8, 9, 10, 11, 12])("shows the student Rocket link for Grade %i", (grade) => {
+    const { setActivePage } = renderSidebar({ role: "student", username: "Student", grade: `Grade ${grade}` });
+    const link = screen.getByRole("button", { name: "Skills for the Future" });
+    expect(link.querySelector("svg.lucide-rocket")).not.toBeNull();
+    fireEvent.click(link);
+    expect(setActivePage).toHaveBeenCalledWith("futureSkills");
+    expect(screen.queryByRole("button", { name: "Future Skills Studio" })).not.toBeInTheDocument();
+  });
+
+  test.each([undefined, "Grade 4", "Grade 13"])("hides the student link for ineligible grade %s", (grade) => {
+    renderSidebar({ role: "student", username: "Student", grade });
+    expect(screen.queryByRole("button", { name: "Skills for the Future" })).not.toBeInTheDocument();
+  });
+
+  test.each(["admin", "parent", "teacher"])("hides the student link for %s", (role) => {
+    renderSidebar({ role, username: "User", grade: "Grade 8" });
+    expect(screen.queryByRole("button", { name: "Skills for the Future" })).not.toBeInTheDocument();
+    if (role === "admin") {
+      fireEvent.click(screen.getByRole("button", { name: "Content & Learning" }));
+      expect(screen.getByRole("button", { name: "Future Skills Studio" })).toBeInTheDocument();
+    }
+  });
+});
 
 describe("Sidebar role visibility", () => {
   test("retains current admin destinations and their page keys", () => {

@@ -1,0 +1,59 @@
+.fs-student .fs-compass { display: grid; gap: 1rem; min-width: 0; }
+.fs-student .fs-compass-hero, .fs-student .fs-compass-section, .fs-student .fs-compass-path { min-width: 0; padding: clamp(1rem, 3vw, 1.5rem); border: 1px solid var(--adventure-border); border-radius: 1.1rem; background: var(--fs-surface); color: var(--fs-text); }
+.fs-student .fs-compass-hero { display: flex; align-items: center; justify-content: space-between; gap: 1rem; background: linear-gradient(125deg, #153466, #3459a5 65%, #694b97); color: #fff; }
+.fs-student .fs-compass-hero h3 { font-size: clamp(1.7rem, 4vw, 2.6rem); margin: .25rem 0; }
+.fs-student .fs-compass-hero p { max-width: 58ch; line-height: 1.5; }
+.fs-student .fs-compass-kicker { font-size: .75rem; font-weight: 800; letter-spacing: .12em; margin: 0; }
+.fs-student .fs-compass-disclaimer { font-size: .88rem; }
+.fs-student .fs-compass-orbit { flex: 0 0 150px; height: 150px; display: flex; align-items: center; justify-content: space-around; border: 1px solid #ffffff80; border-radius: 50%; font-size: 1.5rem; color: #ffe29b; background: #ffffff18; }
+.fs-student .fs-compass-orbit .fs-world-icon { width: 68px; height: 68px; }
+.fs-student .fs-compass-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
+.fs-student .fs-compass h3 { margin: .25rem 0; }
+.fs-student .fs-compass-section-heading > p { margin: .25rem 0; color: var(--adventure-muted); }
+.fs-student .fs-compass-meters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin-top: 1rem; }
+.fs-student .fs-compass-interest { display: flex; gap: .8rem; align-items: flex-start; min-width: 0; margin: 0; padding: 1rem; background: var(--adventure-panel); border: 1px solid var(--adventure-border); border-radius: .9rem; }
+.fs-student .fs-compass-interest .fs-world-icon { flex: 0 0 44px; width: 44px; height: 44px; }
+.fs-student .fs-compass-interest-copy { flex: 1; min-width: 0; }
+.fs-student .fs-compass-meter-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem .7rem; align-items: baseline; }
+.fs-student .fs-compass-meter-heading h4 { margin: 0; font-size: 1rem; }
+.fs-student .fs-compass-meter-heading span { font-size: .8rem; font-weight: 800; color: var(--fs-text); }
+.fs-student .fs-compass-interest p { margin: .4rem 0 .65rem; color: var(--adventure-muted); line-height: 1.4; }
+.fs-student .fs-compass-meter { height: 14px; overflow: hidden; border-radius: 999px; background: #dce6f4; }
+.fs-student .fs-compass-meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2264d9, #7a4cca); }
+.fs-student .fs-interest-web { margin-top: 1rem; padding: 1rem; border: 1px solid var(--adventure-border); border-radius: .9rem; background: var(--adventure-panel); }
+.fs-student .fs-interest-web h4 { margin: 0; }
+.fs-student .fs-interest-web p { color: var(--adventure-muted); }
+.fs-student .fs-interest-web svg { display: block; width: min(100%, 420px); height: auto; margin: auto; color: var(--fs-text); }
+.fs-student .fs-interest-web ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: .5rem 2rem; max-width: 760px; margin: 0 auto; padding-left: 1.5rem; }
+.fs-student .fs-interest-web .fs-interest-axis { min-height: 44px; width: 100%; padding: .5rem .75rem; text-align: left; color: var(--fs-text); background: var(--adventure-panel); border: 1px solid var(--adventure-border); border-radius: .6rem; }
+.fs-student .fs-interest-web .fs-interest-axis[aria-pressed="true"] { border: 2px solid #2563eb; font-weight: 700; }
+.fs-student .fs-interest-web .fs-interest-axis:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.fs-student .fs-compass-leading { font-weight: 700; }
+.fs-student .fs-compass details { margin: 1rem 0 0; }
+.fs-student .fs-compass summary { cursor: pointer; font-weight: 700; padding: .6rem 0; }
+.fs-student .fs-compass table { width: 100%; border-collapse: collapse; }
+.fs-student .fs-compass th, .fs-student .fs-compass td { text-align: left; padding: .6rem; border-bottom: 1px solid var(--adventure-border); }
+.fs-student .fs-compass-path { background: var(--adventure-panel); }
+.fs-student .fs-compass-path p, .fs-student .fs-compass-history p { line-height: 1.5; }
+.fs-student .fs-compass-worlds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: .75rem; }
+.fs-student .fs-compass-world { min-width: 0; overflow: hidden; border: 1px solid var(--adventure-border); border-radius: .8rem; background: var(--fs-surface); }
+.fs-student .fs-compass-world img { display: block; width: 100%; height: auto; }
+.fs-student .fs-compass-world strong { display: block; padding: .65rem .8rem; }
+.fs-student .fs-compass button { min-height: 44px; padding: .7rem 1rem; border: 1px solid transparent; border-radius: .6rem; background: var(--fs-accent); color: #fff; font: inherit; cursor: pointer; }
+.fs-student .fs-compass button.fs-secondary { background: var(--fs-surface); color: var(--fs-text); border-color: var(--fs-border); }
+.fs-student .fs-compass button.fs-compass-world { padding: 0; text-align: left; background: var(--fs-surface); color: var(--fs-text); border-color: var(--adventure-border); }
+.fs-student .fs-compass button.fs-compass-world:hover { border-color: var(--fs-accent); }
+.fs-student .fs-compass-hero h3, .fs-student .fs-compass-hero p { color: #fff; }
+.fs-student .fs-compass button:focus-visible, .fs-student .fs-compass summary:focus-visible { outline: 3px solid var(--fs-focus); outline-offset: 3px; }
+.fs-student .fs-compass-recommendations article, .fs-student .fs-compass-history article { padding: 1rem; margin: .75rem 0; border: 1px solid var(--adventure-border); border-radius: .75rem; background: var(--fs-surface); overflow-wrap: anywhere; }
+.fs-student .fs-compass-recommendations h5, .fs-student .fs-compass-history h4 { margin: 0; font-size: 1rem; }
+body.dark-mode .fs-student .fs-compass-meter { background: #364b66; }
+body.dark-mode .fs-student .fs-compass .fs-world-icon svg { color: var(--world-color, #1d4ed8) !important; stroke: currentColor; }
+body.dark-mode .fs-student .fs-compass-hero, body.dark-mode .fs-student .fs-compass-hero h3, body.dark-mode .fs-student .fs-compass-hero p { color: #fff; }
+@media (max-width: 700px) {
+  .fs-student .fs-compass-orbit { display: none; }
+  .fs-student .fs-compass-section-heading { display: block; }
+  .fs-student .fs-compass-meters { grid-template-columns: minmax(0, 1fr); }
+  .fs-student .fs-compass-worlds { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fs-student .fs-compass-world strong { font-size: .9rem; }
+}

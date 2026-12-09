@@ -31,7 +31,7 @@ const QUICK_CHIPS = [
   "Tell me about Likha Poha AI",
 ];
 
-export default function ChatWidget() {
+export default function ChatWidget({ inlineLauncher = false }) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([INITIAL_MESSAGE]);
   const [input, setInput] = useState("");
@@ -263,7 +263,7 @@ export default function ChatWidget() {
       <button
         onClick={() => setOpen((v) => !v)}
         style={{
-          position: "fixed", bottom: 20, right: 20, zIndex: 9999,
+          position: inlineLauncher ? "relative" : "fixed", bottom: inlineLauncher ? "auto" : 20, right: inlineLauncher ? "auto" : 20, zIndex: 9999,
           width: 58, height: 58, borderRadius: "50%", border: "none",
           background: open
             ? "#334155"

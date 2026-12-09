@@ -1,0 +1,219 @@
+{
+  "package": "Likha Poha AI \u2014 Future Skills Six World Environments",
+  "source_type": "six-panel AI-generated concept sheet, individually cropped",
+  "asset_kind": "illustration_only_no_ui_no_text",
+  "brand_primary": "#2563eb",
+  "note": "The click coordinates below are illustrative waypoints only; associate actual quest state and labels via existing React APIs, not artwork.",
+  "worlds": [
+    {
+      "id": "ai-city",
+      "name": "AI City",
+      "track": "Technology & AI",
+      "hero_webp": "worlds/ai-city.webp",
+      "hero_png": "worlds/ai-city.png",
+      "hero_16x9_webp": "worlds/ai-city-16x9.webp",
+      "native_size_px": [
+        832,
+        307
+      ],
+      "wide_banner_aspect_ratio": 2.71,
+      "derived_16x9_px": [
+        1280,
+        720
+      ],
+      "provisional_quest_marker_positions_percent": [
+        [
+          12,
+          61
+        ],
+        [
+          35,
+          47
+        ],
+        [
+          59,
+          62
+        ],
+        [
+          84,
+          41
+        ]
+      ]
+    },
+    {
+      "id": "imagination-island",
+      "name": "Imagination Island",
+      "track": "Creativity",
+      "hero_webp": "worlds/imagination-island.webp",
+      "hero_png": "worlds/imagination-island.png",
+      "hero_16x9_webp": "worlds/imagination-island-16x9.webp",
+      "native_size_px": [
+        832,
+        307
+      ],
+      "wide_banner_aspect_ratio": 2.71,
+      "derived_16x9_px": [
+        1280,
+        720
+      ],
+      "provisional_quest_marker_positions_percent": [
+        [
+          14,
+          48
+        ],
+        [
+          48,
+          38
+        ],
+        [
+          56,
+          72
+        ],
+        [
+          88,
+          58
+        ]
+      ]
+    },
+    {
+      "id": "communication-bridge",
+      "name": "Communication Bridge",
+      "track": "Communication",
+      "hero_webp": "worlds/communication-bridge.webp",
+      "hero_png": "worlds/communication-bridge.png",
+      "hero_16x9_webp": "worlds/communication-bridge-16x9.webp",
+      "native_size_px": [
+        832,
+        307
+      ],
+      "wide_banner_aspect_ratio": 2.71,
+      "derived_16x9_px": [
+        1280,
+        720
+      ],
+      "provisional_quest_marker_positions_percent": [
+        [
+          15,
+          27
+        ],
+        [
+          27,
+          68
+        ],
+        [
+          58,
+          38
+        ],
+        [
+          83,
+          61
+        ]
+      ]
+    },
+    {
+      "id": "enterprise-village",
+      "name": "Enterprise Village",
+      "track": "Enterprise",
+      "hero_webp": "worlds/enterprise-village.webp",
+      "hero_png": "worlds/enterprise-village.png",
+      "hero_16x9_webp": "worlds/enterprise-village-16x9.webp",
+      "native_size_px": [
+        832,
+        307
+      ],
+      "wide_banner_aspect_ratio": 2.71,
+      "derived_16x9_px": [
+        1280,
+        720
+      ],
+      "provisional_quest_marker_positions_percent": [
+        [
+          17,
+          27
+        ],
+        [
+          38,
+          69
+        ],
+        [
+          57,
+          29
+        ],
+        [
+          83,
+          68
+        ]
+      ]
+    },
+    {
+      "id": "discovery-observatory",
+      "name": "Discovery Observatory",
+      "track": "Analysis",
+      "hero_webp": "worlds/discovery-observatory.webp",
+      "hero_png": "worlds/discovery-observatory.png",
+      "hero_16x9_webp": "worlds/discovery-observatory-16x9.webp",
+      "native_size_px": [
+        832,
+        312
+      ],
+      "wide_banner_aspect_ratio": 2.667,
+      "derived_16x9_px": [
+        1280,
+        720
+      ],
+      "provisional_quest_marker_positions_percent": [
+        [
+          17,
+          36
+        ],
+        [
+          29,
+          77
+        ],
+        [
+          53,
+          47
+        ],
+        [
+          84,
+          34
+        ]
+      ]
+    },
+    {
+      "id": "teamwork-base",
+      "name": "Teamwork Base",
+      "track": "Collaboration",
+      "hero_webp": "worlds/teamwork-base.webp",
+      "hero_png": "worlds/teamwork-base.png",
+      "hero_16x9_webp": "worlds/teamwork-base-16x9.webp",
+      "native_size_px": [
+        832,
+        312
+      ],
+      "wide_banner_aspect_ratio": 2.667,
+      "derived_16x9_px": [
+        1280,
+        720
+      ],
+      "provisional_quest_marker_positions_percent": [
+        [
+          17,
+          46
+        ],
+        [
+          45,
+          36
+        ],
+        [
+          71,
+          26
+        ],
+        [
+          77,
+          74
+        ]
+      ]
+    }
+  ]
+}

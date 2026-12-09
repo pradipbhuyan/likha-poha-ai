@@ -1,0 +1,44 @@
+/* One shared inset, applied to the existing journey card only for world pages. */
+.fs-student .fs-card.fs-world-journey { padding-inline: 24px; }
+.fs-student .fs-world-adventure { display: grid; gap: 16px; min-width: 0; }
+.fs-student .fs-world-adventure-heading { margin-bottom: 8px; }
+.fs-student .fs-world-adventure-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.fs-student .fs-world-adventure-heading h3 { margin: .2rem 0; font-size: clamp(1.5rem, 3vw, 2.3rem); }
+.fs-student .fs-world-adventure-heading p { margin: .25rem 0; }
+.fs-student .fs-world-environment { position: relative; overflow: hidden; border-radius: 0; background: #a9d9ed; }
+.fs-student .fs-world-environment img { display: block; width: 100%; height: auto; border-radius: 0; }
+.fs-student .fs-world-environment svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.fs-student .fs-world-environment polyline { fill: none; stroke: #fff; stroke-width: .7; stroke-dasharray: 1 2; stroke-linecap: round; opacity: 1; filter: drop-shadow(0 1px 2px #102b59); }
+.fs-student button.fs-world-stop { position: absolute; transform: translate(-50%, -50%); width: 48px; height: 48px; min-width: 48px; padding: 0; border: 3px solid white; border-radius: 50%; background: #2563eb; color: white; font-weight: 800; box-shadow: 0 3px 12px #102b5999; }
+.fs-student button.fs-world-stop[data-state="started"] { background: #9a4b00; }
+.fs-student button.fs-world-stop[data-state="submitted"] { background: #6b21a8; }
+.fs-student button.fs-world-stop[data-state="completed"] { background: #166534; }
+.fs-student button.fs-world-stop[data-state="unavailable"] { background: #475569; }
+.fs-student button.fs-world-stop[aria-pressed="true"] { outline: 4px solid #ffe08a; outline-offset: 2px; }
+.fs-student .fs-world-legend { margin: 0; color: var(--adventure-muted); font-size: .85rem; line-height: 1.45; }
+.fs-student .fs-world-legend-mobile { display: none; }
+.fs-student button.fs-world-stop:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
+.fs-student .fs-world-selected, .fs-student .fs-world-mobile-stop, .fs-student .fs-world-extra article { padding: 1rem 1.2rem; border: 1px solid var(--adventure-border); border-radius: 1rem; background: var(--adventure-panel); }
+.fs-student .fs-world-quest-cover { display: block; width: min(100%, 32rem); height: auto; border-radius: .75rem; margin: 0 0 .75rem; }
+.fs-student .fs-world-mission-content h4 { margin: .2rem 0; font-size: 1.2rem; }
+.fs-student .fs-world-mission-content p { margin: .35rem 0; line-height: 1.45; }
+.fs-student .fs-world-mission-meta { color: var(--adventure-muted); font-weight: 700; text-transform: capitalize; }
+.fs-student .fs-world-mission-content button { min-height: 44px; margin-top: .4rem; }
+.fs-student .fs-world-mobile-trail { display: none; }
+.fs-student .fs-world-extra { display: grid; gap: .75rem; }
+@media (max-width: 1024px) {
+  .fs-student .fs-card.fs-world-journey { padding-inline: 20px; }
+}
+@media (max-width: 700px) {
+  .fs-student .fs-card.fs-world-journey { padding-inline: 16px; }
+  .fs-student .fs-world-adventure-heading { align-items: flex-start; flex-direction: column; }
+  .fs-student .fs-world-environment img { width: 100%; height: auto; }
+  .fs-student .fs-world-environment svg, .fs-student .fs-world-environment .fs-world-stop, .fs-student .fs-world-selected, .fs-student .fs-world-extra, .fs-student .fs-world-legend-desktop { display: none; }
+  .fs-student .fs-world-legend-mobile { display: inline; }
+  .fs-student .fs-world-mobile-trail { position: relative; display: grid; gap: .75rem; }
+  .fs-student .fs-world-mobile-trail::before { content: ""; position: absolute; left: 1.25rem; top: 1rem; bottom: 1rem; border-left: 3px dotted #6394ba; }
+  .fs-student .fs-card .fs-world-mobile-stop { position: relative; min-width: 0; margin: 0; padding-left: 4rem; }
+  .fs-student button.fs-world-mobile-number { position: absolute; left: .4rem; top: 1rem; display: grid; place-items: center; width: 44px; height: 44px; min-width: 44px; padding: 0; border: 2px solid white; border-radius: 50%; background: #2563eb; color: white; font-weight: 800; }
+  .fs-student button.fs-world-mobile-number:focus-visible { outline: 3px solid var(--fs-focus); outline-offset: 3px; }
+  body.dark-mode .fs-student .fs-world-mobile-number { color: white !important; }
+}

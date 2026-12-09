@@ -1,0 +1,57 @@
+{
+  "title": "Likha Poha AI — Study Planner Visual Pack",
+  "version": "1.0",
+  "created_utc": "2026-12-06",
+  "type": "Original AI-generated educational illustration assets",
+  "design": "Likha Poha navy/blue with colorful storybook accents; no embedded question answers or student scores",
+  "placement": "Copy art/quests/study-planner/*.webp into frontend/public/future-skills/art/quests/study-planner/",
+  "notes": [
+    "Visual illustrations only; interactive phone previews must be real React and CSS components, not raster images.",
+    "Review all UI content and any final use of artwork before publication.",
+    "Do not infer that visual assets constitute academic content approval, publication or rights clearance."
+  ],
+  "assets": [
+    {
+      "id": "study-planner-hero",
+      "web_path": "/future-skills/art/quests/study-planner/study-planner-hero.webp",
+      "relative_asset_path": "art/quests/study-planner/study-planner-hero.webp",
+      "filename": "study-planner-hero.webp",
+      "source_png": "source-png/study-planner-hero.png",
+      "width": 1672,
+      "height": 941,
+      "aspect": "16:9",
+      "alt_text": "Mission introduction; child-friendly students designing digital study planner with AI helper",
+      "usage": "mission hero banner",
+      "bytes": 263406,
+      "sha256": "2ef0a18dc4ae1ed3caf90e1f9491e8b7ffc80ac2821defe9de0c7406ac944752"
+    },
+    {
+      "id": "discover-the-problem",
+      "web_path": "/future-skills/art/quests/study-planner/discover-the-problem.webp",
+      "relative_asset_path": "art/quests/study-planner/discover-the-problem.webp",
+      "filename": "discover-the-problem.webp",
+      "source_png": "source-png/discover-the-problem.png",
+      "width": 1448,
+      "height": 1086,
+      "aspect": "4:3",
+      "alt_text": "Stage 1; student overwhelmed by homework and due dates, with robot indicating a visual calendar/checklist solution",
+      "usage": "discover stage illustration",
+      "bytes": 205172,
+      "sha256": "1afdaf1f5f2c9c560495300184cf454df18394aa3371d0dad6657a33a7c055fd"
+    },
+    {
+      "id": "plan-useful-features",
+      "web_path": "/future-skills/art/quests/study-planner/plan-useful-features.webp",
+      "relative_asset_path": "art/quests/study-planner/plan-useful-features.webp",
+      "filename": "plan-useful-features.webp",
+      "source_png": "source-png/plan-useful-features.png",
+      "width": 1448,
+      "height": 1086,
+      "aspect": "4:3",
+      "alt_text": "Stage 2; students brainstorm calendar, tasks, reminders, progress and privacy",
+      "usage": "feature-planning stage illustration",
+      "bytes": 232930,
+      "sha256": "339530598570c2898cab17898d5fd7a7f72ca83f82d3352911c4e977450dc148"
+    }
+  ]
+}

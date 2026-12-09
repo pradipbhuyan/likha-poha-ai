@@ -32,6 +32,7 @@ import {
     Handshake,
     Headphones,
     Trophy,
+    Rocket,
     UploadCloud,
     Video,
   } from "lucide-react";
@@ -53,6 +54,7 @@ import {
 
   export const ADMIN_PAGE_ICONS = {
     adminControl: LayoutDashboard,
+    futureSkillsStudio: Rocket,
     adminOperations: Activity,
     adminIssues: Bug,
     adminFeedback: MessageSquare,
@@ -87,6 +89,7 @@ import {
 
   export const PAGE_ICONS = {
     dashboard: Home,
+    futureSkills: Rocket,
     lessons: BookOpen,
     doubt: HelpCircle,
     quiz: Brain,

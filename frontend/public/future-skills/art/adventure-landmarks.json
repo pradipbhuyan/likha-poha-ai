@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "landscape_image": "/future-skills/art/adventure-landscape-clean.webp",
+  "fallback_png": "/future-skills/art/adventure-landscape-clean.png",
+  "canvas": {
+    "width": 1672,
+    "height": 941
+  },
+  "landmarks": [
+    {
+      "id": "tech_ai",
+      "display_name": "AI City",
+      "x_pct": 19,
+      "y_pct": 28
+    },
+    {
+      "id": "creativity",
+      "display_name": "Imagination Island",
+      "x_pct": 47,
+      "y_pct": 25
+    },
+    {
+      "id": "communication",
+      "display_name": "Communication Bridge",
+      "x_pct": 87,
+      "y_pct": 29
+    },
+    {
+      "id": "collaboration",
+      "display_name": "Teamwork Base",
+      "x_pct": 14,
+      "y_pct": 62
+    },
+    {
+      "id": "analysis",
+      "display_name": "Discovery Observatory",
+      "x_pct": 47,
+      "y_pct": 61
+    },
+    {
+      "id": "enterprise",
+      "display_name": "Enterprise Village",
+      "x_pct": 85,
+      "y_pct": 62
+    }
+  ],
+  "notes": "Coordinates are initial normalized visual anchors; calibrate via actual responsive browser screenshots. IDs are suggestions; map to actual existing canonical track IDs. No student state is stored in this asset."
+}

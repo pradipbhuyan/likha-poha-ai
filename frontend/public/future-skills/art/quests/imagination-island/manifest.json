@@ -1,0 +1,177 @@
+{
+  "package": "Imagination Island C01-C04 Quest Hero Art — Owner Review",
+  "source": "Future Skills Compass draft v1 catalog mapping; four generated storybook scenes",
+  "created": "2026-12-06",
+  "approved_for_publication": false,
+  "human_visual_review_required": true,
+  "warning": "This ZIP contains four hero illustrations only, not question diagrams or all four stages per quest. The 24-quest catalog is draft; compare current local repo identity/version and editorial status. No student progress, answers or published approval is inferred.",
+  "style": {
+    "brand_blue": "#2563eb",
+    "primary_navy": "#000E3F",
+    "format": "WebP",
+    "aspect_ratio": "16:9",
+    "use": "Decorative quest covers only; keep evidential data and editable task UI in React."
+  },
+  "entries": [
+    {
+      "catalog_id": "C01",
+      "catalog_title": "Redesign the School Bag",
+      "catalog_version": 1,
+      "world": "imagination-island",
+      "track": "creativity",
+      "grade_min": 5,
+      "grade_max": 12,
+      "scenario": "Students need a comfortable bag for books, water and lunch.",
+      "deliverable": "Three concepts, one labelled sketch and one revision",
+      "asset": "art/quests/imagination-island/C01-hero.webp",
+      "frontend_public_url": "/future-skills/art/quests/imagination-island/C01-hero.webp",
+      "dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "sha256": "9571c56481f09928ffafcb3b0471f11c62a6c73370e087b0d3eca2b3174fabbd",
+      "status": "NEW_AI_GENERATED_OWNER_REVIEW_CANDIDATE",
+      "alt_text": "Students compare schoolbag prototypes, straps, books and storage in a classroom design workshop",
+      "stage_art_status": "NOT_CREATED",
+      "stage_visual_briefs": [
+        {
+          "stage": "discover",
+          "brief": "Create a visual scenario introduction about Students need a comfortable bag for books, water and lunch. Show students comparing lightweight schoolbag prototypes for comfort. No text, numbers or invented evidence."
+        },
+        {
+          "stage": "plan",
+          "brief": "Learners explore approaches to Students need a comfortable bag for books, water and lunch. Show a visual planning or evidence board; no completed answers, no numerical data."
+        },
+        {
+          "stage": "create_or_respond",
+          "brief": "Learners create the requested deliverable: Three concepts, one labelled sketch and one revision. Show schoolbag straps, pockets, lunch and bottle storage sketches. Only blank/scaffolded objects; no model answer."
+        },
+        {
+          "stage": "review_and_share",
+          "brief": "Learners review their own Three concepts, one labelled sketch and one revision against the existing rubric in a friendly classroom. No grading, badges, scores or reviewer approvals embedded."
+        }
+      ],
+      "review_note": "Compare this draft catalog ID, version and scenario with the current local repository before integration; do not infer academic approval, publication or rights clearance."
+    },
+    {
+      "catalog_id": "C02",
+      "catalog_title": "Invent a Learning Game",
+      "catalog_version": 1,
+      "world": "imagination-island",
+      "track": "creativity",
+      "grade_min": 5,
+      "grade_max": 12,
+      "scenario": "Create a simple game that teaches a school concept without expensive equipment.",
+      "deliverable": "Rules, game elements and a short play-test report",
+      "asset": "art/quests/imagination-island/C02-hero.webp",
+      "frontend_public_url": "/future-skills/art/quests/imagination-island/C02-hero.webp",
+      "dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "sha256": "9d8bdb81a359e1e21ded38a9619daa2004d1a7adb8f349ce2001e89f7231743b",
+      "status": "NEW_AI_GENERATED_OWNER_REVIEW_CANDIDATE",
+      "alt_text": "Students play-test a colorful learning board game with cards and counters in a classroom",
+      "stage_art_status": "NOT_CREATED",
+      "stage_visual_briefs": [
+        {
+          "stage": "discover",
+          "brief": "Create a visual scenario introduction about Create a simple game that teaches a school concept without expensive equipment. Show students designing and testing a colorful low-cost tabletop learning game. No text, numbers or invented evidence."
+        },
+        {
+          "stage": "plan",
+          "brief": "Learners explore approaches to Create a simple game that teaches a school concept without expensive equipment. Show a visual planning or evidence board; no completed answers, no numerical data."
+        },
+        {
+          "stage": "create_or_respond",
+          "brief": "Learners create the requested deliverable: Rules, game elements and a short play-test report. Show game board, cards, tokens and a friendly playtest. Only blank/scaffolded objects; no model answer."
+        },
+        {
+          "stage": "review_and_share",
+          "brief": "Learners review their own Rules, game elements and a short play-test report against the existing rubric in a friendly classroom. No grading, badges, scores or reviewer approvals embedded."
+        }
+      ],
+      "review_note": "Compare this draft catalog ID, version and scenario with the current local repository before integration; do not infer academic approval, publication or rights clearance."
+    },
+    {
+      "catalog_id": "C03",
+      "catalog_title": "Design an Inclusive Classroom",
+      "catalog_version": 1,
+      "world": "imagination-island",
+      "track": "creativity",
+      "grade_min": 5,
+      "grade_max": 12,
+      "scenario": "Imagine how classroom furniture and signs can work better for students with different needs.",
+      "deliverable": "Annotated layout and a short rationale",
+      "asset": "art/quests/imagination-island/C03-hero.webp",
+      "frontend_public_url": "/future-skills/art/quests/imagination-island/C03-hero.webp",
+      "dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "sha256": "bbb0be8afd4f7082e5a945c5e164cf77e47cab9941a8647c6b10f7f0e796c40c",
+      "status": "NEW_AI_GENERATED_OWNER_REVIEW_CANDIDATE",
+      "alt_text": "Students study a model inclusive classroom with wide paths and an accessible entrance ramp",
+      "stage_art_status": "NOT_CREATED",
+      "stage_visual_briefs": [
+        {
+          "stage": "discover",
+          "brief": "Create a visual scenario introduction about Imagine how classroom furniture and signs can work better for students with different needs. Show students redesigning an accessible, inclusive classroom. No text, numbers or invented evidence."
+        },
+        {
+          "stage": "plan",
+          "brief": "Learners explore approaches to Imagine how classroom furniture and signs can work better for students with different needs. Show a visual planning or evidence board; no completed answers, no numerical data."
+        },
+        {
+          "stage": "create_or_respond",
+          "brief": "Learners create the requested deliverable: Annotated layout and a short rationale. Show wide paths, wheelchair-accessible desk and clear visual signage. Only blank/scaffolded objects; no model answer."
+        },
+        {
+          "stage": "review_and_share",
+          "brief": "Learners review their own Annotated layout and a short rationale against the existing rubric in a friendly classroom. No grading, badges, scores or reviewer approvals embedded."
+        }
+      ],
+      "review_note": "Compare this draft catalog ID, version and scenario with the current local repository before integration; do not infer academic approval, publication or rights clearance."
+    },
+    {
+      "catalog_id": "C04",
+      "catalog_title": "Three Ways to Save Water",
+      "catalog_version": 1,
+      "world": "imagination-island",
+      "track": "creativity",
+      "grade_min": 6,
+      "grade_max": 12,
+      "scenario": "Your school wants ideas to reduce water waste.",
+      "deliverable": "Three ideas, chosen prototype and revision note",
+      "asset": "art/quests/imagination-island/C04-hero.webp",
+      "frontend_public_url": "/future-skills/art/quests/imagination-island/C04-hero.webp",
+      "dimensions": {
+        "width": 1280,
+        "height": 720
+      },
+      "sha256": "9c2e32ba5ba7398b6ef8013c4f3f231adcc5d644f20a44d30f07cec15b86900f",
+      "status": "NEW_AI_GENERATED_OWNER_REVIEW_CANDIDATE",
+      "alt_text": "Students explore tap, rainwater collection and watering ideas for saving water at school",
+      "stage_art_status": "NOT_CREATED",
+      "stage_visual_briefs": [
+        {
+          "stage": "discover",
+          "brief": "Create a visual scenario introduction about Your school wants ideas to reduce water waste. Show schoolchildren brainstorming ways to reduce water waste. No text, numbers or invented evidence."
+        },
+        {
+          "stage": "plan",
+          "brief": "Learners explore approaches to Your school wants ideas to reduce water waste. Show a visual planning or evidence board; no completed answers, no numerical data."
+        },
+        {
+          "stage": "create_or_respond",
+          "brief": "Learners create the requested deliverable: Three ideas, chosen prototype and revision note. Show water-saving tap prototypes and an uncluttered school water station. Only blank/scaffolded objects; no model answer."
+        },
+        {
+          "stage": "review_and_share",
+          "brief": "Learners review their own Three ideas, chosen prototype and revision note against the existing rubric in a friendly classroom. No grading, badges, scores or reviewer approvals embedded."
+        }
+      ],
+      "review_note": "Compare this draft catalog ID, version and scenario with the current local repository before integration; do not infer academic approval, publication or rights clearance."
+    }
+  ]
+}

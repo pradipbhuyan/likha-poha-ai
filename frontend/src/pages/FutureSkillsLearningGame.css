@@ -1,0 +1,109 @@
+.fs-game-workshop, .fs-game-review { min-width: 0; color: var(--text, #172554); }
+.fs-game-workshop nav ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 0; list-style: none; }
+.fs-game-workshop nav button { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 8px; background: var(--panel, #fff); color: var(--text, #172554); border: 1px solid #9db6db; border-radius: 12px; text-align: left; }
+.fs-game-workshop nav button span { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 50%; background: #dbeafe; color: #173b83; }
+.fs-game-workshop nav button[aria-current="step"] { border: 2px solid #2563eb; box-shadow: 0 0 0 2px #93c5fd66; }
+.fs-game-workshop h4 { font-size: 1.35rem; margin: 12px 0; }
+.fs-game-workshop h5, .fs-game-review h5 { font-size: 1rem; margin: 12px 0; }
+.fs-game-workshop label { display: grid; gap: 6px; margin: 12px 0; font-weight: 650; }
+.fs-game-workshop input, .fs-game-workshop textarea, .fs-game-workshop select { box-sizing: border-box; width: 100%; min-width: 0; border: 1px solid #94a9c7; border-radius: 9px; padding: 10px; background: var(--panel, #fff); color: var(--text, #172554); font: inherit; }
+.fs-game-workshop fieldset { min-width: 0; border: 1px solid #a8bedb; border-radius: 12px; padding: 14px; }
+.fs-game-workshop button:focus-visible, .fs-game-review button:focus-visible, .fs-game-workshop input:focus-visible, .fs-game-workshop select:focus-visible, .fs-game-workshop textarea:focus-visible { outline: 3px solid #3b82f6; outline-offset: 3px; }
+.fs-game-kicker { color: var(--text-muted, #486084); font-size: .75rem; font-weight: 800; letter-spacing: .08em; }
+.fs-game-discover, .fs-game-designer, .fs-game-test { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.fs-game-format-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fs-game-format-options button { min-height: 100px; display: grid; justify-items: start; align-content: center; gap: 6px; text-align: left; color: #173b83; background: #eff6ff; border: 2px solid #b9d3f5; border-radius: 14px; }
+.fs-game-format-options button span { font-size: 1.7rem; }
+.fs-game-format-options button[aria-pressed="true"] { background: #dbeafe; border-color: #2563eb; }
+/* C02-specific contrast: shared button and dark-mode text rules otherwise override these controls. */
+body .fs-student .fs-game-workshop nav button span,
+body.dark-mode .fs-student .fs-game-workshop nav button span {
+  background: #dbeafe;
+  color: #173b83 !important;
+}
+body .fs-student .fs-game-format-options button[aria-pressed="true"],
+body .fs-student .fs-game-format-options button[aria-pressed="true"]:hover {
+  background: #dbeafe;
+  color: #102b59;
+  border: 2px solid #1d4ed8;
+}
+body .fs-student .fs-game-format-options button[aria-pressed="true"] strong,
+body .fs-student .fs-game-format-options button[aria-pressed="true"] span,
+body.dark-mode .fs-student .fs-game-format-options button[aria-pressed="true"] strong,
+body.dark-mode .fs-student .fs-game-format-options button[aria-pressed="true"] span {
+  color: #102b59 !important;
+}
+body .fs-student .fs-game-workshop nav button:focus-visible,
+body .fs-student .fs-game-format-options button:focus-visible {
+  outline: 3px solid #1d4ed8;
+  outline-offset: 3px;
+}
+body.dark-mode .fs-student .fs-game-workshop nav button:focus-visible,
+body.dark-mode .fs-student .fs-game-format-options button:focus-visible {
+  outline-color: #93c5fd;
+}
+.fs-game-designer { grid-template-columns: minmax(0, 1.55fr) minmax(280px, .8fr); }
+.fs-game-preview { min-width: 0; padding: 20px; border-radius: 18px; background: #e6f1ff; border: 1px solid #b8d3f5; color: #102b59; overflow-wrap: anywhere; }
+.fs-game-preview-heading { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.fs-game-preview-heading h5 { font-size: 1.35rem; margin: 4px 0; }
+.fs-game-preview-heading p { margin: 4px 0 16px; }
+.fs-game-preview-heading div > span { font-size: .7rem; font-weight: 800; letter-spacing: .1em; }
+.fs-game-format-badge { align-self: flex-start; border-radius: 999px; padding: 6px 10px; background: #fff; font-size: .78rem; font-weight: 700; }
+.fs-game-board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; padding: 12px; border: 4px solid #234c90; border-radius: 15px; background: #bcd9fa; }
+.fs-game-board.is-path { grid-template-columns: repeat(6, minmax(0, 1fr)); border-radius: 40px; }
+.fs-game-board button, .fs-game-cards button { min-width: 0; min-height: 80px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; padding: 8px; border: 2px solid #9dbce8; border-radius: 10px; background: #fff; color: #173b69; text-align: left; overflow-wrap: anywhere; }
+/* Board-only sizing overrides the shared button padding without changing the path. */
+.fs-student .fs-game-board button { box-sizing: border-box; min-height: 110px; padding: 6px; gap: 5px; justify-content: flex-start; line-height: 1.2; }
+.fs-game-board .fs-game-space-meta { display: flex; flex-wrap: wrap; gap: 2px 4px; width: 100%; line-height: 1.2; font-size: .68rem; }
+.fs-game-board .fs-game-space-label { display: -webkit-box; width: 100%; min-width: 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow-wrap: break-word; word-break: normal; font-size: .8rem; line-height: 1.2; }
+.fs-game-space-disclosure { margin-top: 12px; color: #102b59; overflow-wrap: anywhere; }
+.fs-game-space-disclosure summary { min-height: 44px; display: list-item; padding: 10px 0; box-sizing: border-box; cursor: pointer; font-weight: 700; }
+.fs-game-space-disclosure summary:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+.fs-game-space-disclosure ol { padding-left: 2rem; margin: 8px 0; }
+.fs-game-space-disclosure li { color: #102b59 !important; margin: .4rem 0; line-height: 1.4; }
+.fs-game-board button[aria-pressed="true"], .fs-game-cards button[aria-pressed="true"], .fs-game-pieces button[aria-pressed="true"] { border-color: #1d4ed8; box-shadow: 0 0 0 3px #60a5fa; }
+.fs-game-board button:disabled, .fs-game-cards button:disabled, .fs-game-pieces button:disabled { opacity: 1; cursor: default; }
+.fs-game-board small, .fs-game-cards small { font-size: .68rem; color: #365c8f; }
+.fs-game-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; min-height: 150px; align-items: start; }
+.fs-game-cards button { min-height: 150px; border-top: 8px solid #3b82f6; }
+.fs-game-cards button span { font-size: .8rem; }
+.fs-game-pieces { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.fs-game-pieces button { min-height: 44px; border: 2px solid #9dbce8; border-radius: 999px; background: white; color: #173b69; }
+.fs-game-pieces button span { color: #2563eb; }
+.fs-game-editor, .fs-game-test aside, .fs-game-review-columns section { min-width: 0; padding: 16px; border: 1px solid #a8bedb; border-radius: 14px; background: var(--panel, #fff); }
+.fs-game-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 15px 0; }
+.fs-game-tabs button { min-height: 44px; background: #e8f1ff; color: #173b83; border: 1px solid #9dbce8; }
+.fs-game-tabs button[aria-pressed="true"] { background: #1d4ed8; color: #fff; }
+.fs-game-test aside div { border-left: 3px solid #60a5fa; padding-left: 10px; margin: 12px 0; overflow-wrap: anywhere; }
+.fs-game-test aside p { margin: 4px 0; }
+.fs-game-review-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 12px; }
+.fs-game-review-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0; overflow-wrap: anywhere; }
+.fs-game-navigation { margin-top: 20px; }
+/* Keep the light game table legible against global theme overrides. */
+body .fs-student .fs-game-preview p, body .fs-student .fs-game-preview span,
+body .fs-student .fs-game-preview strong, body .fs-student .fs-game-preview h5 {
+  color: #102b59 !important;
+}
+body .fs-student .fs-game-preview .fs-game-board button,
+body .fs-student .fs-game-preview .fs-game-cards button,
+body .fs-student .fs-game-preview .fs-game-pieces button {
+  background: #fff !important;
+  color: #173b69 !important;
+  opacity: 1;
+}
+body .fs-student .fs-game-preview button small,
+body .fs-student .fs-game-preview button span,
+body .fs-student .fs-game-preview button strong { color: #173b69 !important; }
+body .fs-student .fs-game-preview button[aria-pressed="true"] {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px #2563eb;
+}
+@media (max-width: 700px) {
+  .fs-game-workshop nav ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fs-game-workshop nav button { font-size: .8rem; padding: 8px; }
+  .fs-game-discover, .fs-game-designer, .fs-game-test, .fs-game-review-columns { grid-template-columns: minmax(0, 1fr); }
+  .fs-game-preview { padding: 12px; }
+  .fs-game-board, .fs-game-board.is-path { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fs-student .fs-game-board button { min-height: 100px; padding: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .fs-game-workshop *, .fs-game-review * { scroll-behavior: auto; transition: none; animation: none; } }

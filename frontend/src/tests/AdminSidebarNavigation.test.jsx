@@ -5,7 +5,7 @@ import Sidebar from "../components/Sidebar";
 const areas = {
   "Overview": [["Admin Dashboard", "adminControl", "overview"], ["Analytics", "adminControl", "analytics"]],
   "Users & Support": [["Accounts", "adminControl", "accounts"], ["Families & Access", "adminControl", "families"], ["Associations", "adminControl", "associations"], ["Support & Approvals", "adminControl", "support"]],
-  "Content & Learning": [["Lesson Lab", "adminControl", "lessonlab"], ["Cache & Question Bank", "cacheManagement"], ["RAG Upload", "ragUpload"], ["Syllabus Review", "syllabusReview"], ["Lesson Repair", "lessonRepair"], ["Lesson Experience", "lessonExperience"], ["Exam Prep Center", "examPrep"], ["Leaderboard", "leaderboard"]],
+  "Content & Learning": [["Lesson Lab", "adminControl", "lessonlab"], ["Future Skills Studio", "futureSkillsStudio"], ["Cache & Question Bank", "cacheManagement"], ["RAG Upload", "ragUpload"], ["Syllabus Review", "syllabusReview"], ["Lesson Repair", "lessonRepair"], ["Lesson Experience", "lessonExperience"], ["Exam Prep Center", "examPrep"], ["Leaderboard", "leaderboard"]],
   "Issues & Quality": [["Logging Settings", "adminControl", "logging"], ["Product Bugs", "adminIssues"], ["User Feedback", "adminFeedback"], ["Tech Debt Backlog", "adminTechDebt"], ["Platform QA Center", "adminQACenter"], ["Learning Simulation", "learningSimulation"], ["Performance Tests", "performanceTests"]],
   "AI": [["AI Configuration", "adminControl", "ai"], ["AI Learning Review", "unansweredReview"], ["AI Studio", "aiStudio"], ["AI Usage", "usage"]],
   "Commercial & Sales": [["Offers", "adminControl", "offers"], ["Subscription Settings", "subscriptionSettings"], ["Pricing Calculator", "pricingCalculator"], ["Product Catalogue", "productCatalogue"], ["Payment Logs", "paymentLogs"], ["Lead Claims", "salesLeads"], ["Sales Incentives", "salesIncentives"], ["School Outreach", "adminSchoolOutreach"], ["Product Demo", "salesDemo"], ["Sales Collaterals", "salesCollaterals"]],
@@ -72,6 +72,7 @@ describe("admin navigation", () => {
 
   test.each([
     ["adminControl", "Overview"],
+    ["futureSkillsStudio", "Content & Learning"],
     ["cacheManagement", "Content & Learning"],
     ["adminIssues", "Issues & Quality"],
     ["aiStudio", "AI"],

@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { isFutureSkillsGradeEligible, isFutureSkillsVisible } from "../utils/pageAccess";
 import {
   BarChart3,
   BookOpen,
@@ -57,7 +58,7 @@ import "./AdminSidebar.css";
 const ADMIN_AREAS = [
   { id: "overview", label: "Overview", keys: [] },
   { id: "users", label: "Users & Support", keys: [] },
-  { id: "content", label: "Content & Learning", keys: ["cacheManagement", "ragUpload", "syllabusReview", "lessonRepair", "lessonExperience", "examPrep", "leaderboard"] },
+  { id: "content", label: "Content & Learning", keys: ["futureSkillsStudio", "cacheManagement", "ragUpload", "syllabusReview", "lessonRepair", "lessonExperience", "examPrep", "leaderboard"] },
   { id: "issues", label: "Issues & Quality", keys: ["adminIssues", "adminFeedback", "adminTechDebt", "adminQACenter", "learningSimulation", "performanceTests"] },
   { id: "ai", label: "AI", keys: ["unansweredReview", "aiStudio", "usage"] },
   { id: "commercial", label: "Commercial & Sales", keys: ["subscriptionSettings", "pricingCalculator", "productCatalogue", "paymentLogs", "salesLeads", "salesIncentives", "adminSchoolOutreach", "salesDemo", "salesCollaterals"] },
@@ -217,6 +218,13 @@ function Sidebar({
       icon: ListChecks,
       roles: ["admin"],
       group: "Overview",
+    },
+    {
+      key: "futureSkillsStudio",
+      label: "Future Skills Studio",
+      icon: Rocket,
+      roles: ["admin"],
+      group: "Content Pipeline",
     },
     {
       key: "cacheManagement",
@@ -453,6 +461,14 @@ function Sidebar({
       group: "Learn",
     },
     {
+      key: "futureSkills",
+      label: "Skills for the Future",
+      icon: Rocket,
+      roles: ["student", "child"],
+      hideForAdmin: true,
+      group: "Learn",
+    },
+    {
       key: "mockTest",
       label: "Mock Test",
       icon: ClipboardList,
@@ -558,8 +574,10 @@ function Sidebar({
     // All-access QA accounts. Keyed on profiles.is_test_account rather than a
     // username, which signup takes from a user-supplied field and never
     // checks for uniqueness — a name here would be a grant anyone could claim.
+    if (page.key === "futureSkills" && !isFutureSkillsVisible()) return false;
     if (page.bypassGradeFilterForTestAccounts && isAllAccessTestUser(user)) return true;
     if (!page.roles?.includes(user?.role)) return false;
+    if (page.key === "futureSkills" && !isFutureSkillsGradeEligible(user?.grade)) return false;
     // Grade-gated pages: students must be in one of the allowed grades
     if (page.gradeFilter && user?.role === "student") {
       return page.gradeFilter.includes(user?.grade);

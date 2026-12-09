@@ -1,0 +1,687 @@
+{
+  "version": "1.0.0",
+  "challenges": [
+    {
+      "id": "T01",
+      "version": 1,
+      "title": "Spot the AI Mistake",
+      "track": "tech_ai",
+      "secondary_categories": [
+        "analysis"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 15,
+      "status": "draft",
+      "scenario": "An AI answer about a familiar school topic has three questionable claims. Check each claim against provided evidence.",
+      "deliverable": "A corrected answer plus a short explanation of each correction",
+      "success_criteria": [
+        "Identify unsupported claims",
+        "Use evidence rather than guesses",
+        "Explain how AI answers can be checked"
+      ],
+      "rubric_id": "tech_ai",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "T02",
+      "version": 1,
+      "title": "Design My Study Planner App",
+      "track": "tech_ai",
+      "secondary_categories": [
+        "creativity"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 25,
+      "status": "draft",
+      "scenario": "Students forget assignments. Imagine an easy-to-use digital planner that protects privacy.",
+      "deliverable": "Three annotated app screen sketches and one user story",
+      "success_criteria": [
+        "Describe a real learner need",
+        "Show an understandable screen flow",
+        "Avoid collecting unnecessary personal data"
+      ],
+      "rubric_id": "tech_ai",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "T03",
+      "version": 1,
+      "title": "Teach a Robot a Route",
+      "track": "tech_ai",
+      "secondary_categories": [
+        "analysis"
+      ],
+      "grade_min": 5,
+      "grade_max": 10,
+      "level": "builder",
+      "estimated_minutes": 20,
+      "status": "draft",
+      "scenario": "A robot must travel across a simple classroom grid and avoid obstacles.",
+      "deliverable": "Step-by-step instructions, test case and corrected route",
+      "success_criteria": [
+        "Give unambiguous instructions",
+        "Test and debug a failed route",
+        "Explain an efficient improvement"
+      ],
+      "rubric_id": "tech_ai",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "T04",
+      "version": 1,
+      "title": "Build a Responsible AI Helper",
+      "track": "tech_ai",
+      "secondary_categories": [
+        "creativity",
+        "communication"
+      ],
+      "grade_min": 8,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 35,
+      "status": "draft",
+      "scenario": "Design an AI homework helper that teaches instead of giving answers to copy.",
+      "deliverable": "Feature plan, safety rules and example user interaction",
+      "success_criteria": [
+        "Include learning-focused assistance",
+        "Identify two misuse risks",
+        "Create clear feedback and limits"
+      ],
+      "rubric_id": "tech_ai",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "C01",
+      "version": 1,
+      "title": "Redesign the School Bag",
+      "track": "creativity",
+      "secondary_categories": [
+        "analysis"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 20,
+      "status": "draft",
+      "scenario": "Students need a comfortable bag for books, water and lunch.",
+      "deliverable": "Three concepts, one labelled sketch and one revision",
+      "success_criteria": [
+        "Present distinct alternatives",
+        "Think about comfort and usefulness",
+        "Revise after feedback"
+      ],
+      "rubric_id": "creativity",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "C02",
+      "version": 1,
+      "title": "Invent a Learning Game",
+      "track": "creativity",
+      "secondary_categories": [
+        "communication"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 25,
+      "status": "draft",
+      "scenario": "Create a simple game that teaches a school concept without expensive equipment.",
+      "deliverable": "Rules, game elements and a short play-test report",
+      "success_criteria": [
+        "State the learning goal",
+        "Make rules easy to follow",
+        "Improve based on play-test results"
+      ],
+      "rubric_id": "creativity",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "C03",
+      "version": 1,
+      "title": "Design an Inclusive Classroom",
+      "track": "creativity",
+      "secondary_categories": [
+        "analysis",
+        "communication"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 30,
+      "status": "draft",
+      "scenario": "Imagine how classroom furniture and signs can work better for students with different needs.",
+      "deliverable": "Annotated layout and a short rationale",
+      "success_criteria": [
+        "Consider different users",
+        "Make the layout practical",
+        "Explain accessibility trade-offs"
+      ],
+      "rubric_id": "creativity",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "C04",
+      "version": 1,
+      "title": "Three Ways to Save Water",
+      "track": "creativity",
+      "secondary_categories": [
+        "enterprise",
+        "analysis"
+      ],
+      "grade_min": 6,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 30,
+      "status": "draft",
+      "scenario": "Your school wants ideas to reduce water waste.",
+      "deliverable": "Three ideas, chosen prototype and revision note",
+      "success_criteria": [
+        "Generate genuinely different ideas",
+        "Select an achievable solution",
+        "Explain a test and improvement"
+      ],
+      "rubric_id": "creativity",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "M01",
+      "version": 1,
+      "title": "Explain It Simply",
+      "track": "communication",
+      "secondary_categories": [
+        "creativity"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 15,
+      "status": "draft",
+      "scenario": "Explain a tricky school concept to a younger student using everyday words.",
+      "deliverable": "Short written or recorded explanation with an analogy",
+      "success_criteria": [
+        "Use age-appropriate language",
+        "Keep facts accurate",
+        "Check understanding with a question"
+      ],
+      "rubric_id": "communication",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "M02",
+      "version": 1,
+      "title": "Listen Before Recommending",
+      "track": "communication",
+      "secondary_categories": [
+        "enterprise"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 20,
+      "status": "draft",
+      "scenario": "A fictional classmate needs a useful stationery item with a small budget.",
+      "deliverable": "Five discovery questions and a justified recommendation",
+      "success_criteria": [
+        "Ask open-ended questions",
+        "Respect stated budget",
+        "Make honest claims"
+      ],
+      "rubric_id": "communication",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "M03",
+      "version": 1,
+      "title": "One-Minute Idea Pitch",
+      "track": "communication",
+      "secondary_categories": [
+        "enterprise",
+        "creativity"
+      ],
+      "grade_min": 7,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 25,
+      "status": "draft",
+      "scenario": "Present a school improvement idea to a student council.",
+      "deliverable": "60-second script or recording and one revision",
+      "success_criteria": [
+        "Clearly state the problem",
+        "Explain a realistic solution",
+        "Invite feedback respectfully"
+      ],
+      "rubric_id": "communication",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "M04",
+      "version": 1,
+      "title": "Handle the Customer Objection",
+      "track": "communication",
+      "secondary_categories": [
+        "enterprise"
+      ],
+      "grade_min": 8,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 30,
+      "status": "draft",
+      "scenario": "A simulated customer says your school-fair product is too expensive.",
+      "deliverable": "Written roleplay with questions, alternatives and a fair response",
+      "success_criteria": [
+        "Understand objection before replying",
+        "Avoid pressure or false promises",
+        "Offer a respectful alternative"
+      ],
+      "rubric_id": "communication",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "E01",
+      "version": 1,
+      "title": "Plan a Class Activity",
+      "track": "enterprise",
+      "secondary_categories": [
+        "communication"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 20,
+      "status": "draft",
+      "scenario": "Organise a class reading circle with limited time and simple materials.",
+      "deliverable": "Timeline, task list and role plan",
+      "success_criteria": [
+        "Prioritise necessary tasks",
+        "Use realistic resources",
+        "Include everyone fairly"
+      ],
+      "rubric_id": "enterprise",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "E02",
+      "version": 1,
+      "title": "Price a School-Fair Product",
+      "track": "enterprise",
+      "secondary_categories": [
+        "analysis"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 25,
+      "status": "draft",
+      "scenario": "Use fictional costs to price handmade bookmarks at a school fair.",
+      "deliverable": "Cost table, proposed price and explanation",
+      "success_criteria": [
+        "Account for costs",
+        "Calculate revenue and profit correctly",
+        "Explain price and value"
+      ],
+      "rubric_id": "enterprise",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "E03",
+      "version": 1,
+      "title": "The Rs 500 Mini Business",
+      "track": "enterprise",
+      "secondary_categories": [
+        "analysis",
+        "communication"
+      ],
+      "grade_min": 8,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 35,
+      "status": "draft",
+      "scenario": "Design a fictional school-fair stall with a Rs 500 budget.",
+      "deliverable": "Budget, simple plan, cost calculation and promotion idea",
+      "success_criteria": [
+        "Stay within the budget",
+        "Identify users and value",
+        "Explain risks and practical choices"
+      ],
+      "rubric_id": "enterprise",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "E04",
+      "version": 1,
+      "title": "Discover a Community Need",
+      "track": "enterprise",
+      "secondary_categories": [
+        "creativity",
+        "communication"
+      ],
+      "grade_min": 8,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 40,
+      "status": "draft",
+      "scenario": "Choose an everyday community problem and design a low-cost service to help.",
+      "deliverable": "Problem statement, user questions and mini project plan",
+      "success_criteria": [
+        "Identify a real need without private data",
+        "Choose a feasible solution",
+        "Show ethical decision-making"
+      ],
+      "rubric_id": "enterprise",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "P01",
+      "version": 1,
+      "title": "The Water Leak Detective",
+      "track": "analysis",
+      "secondary_categories": [
+        "tech_ai"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 20,
+      "status": "draft",
+      "scenario": "A fictional school water bill increased. Examine a simple table of daily readings.",
+      "deliverable": "Explanation of likely causes and next checks",
+      "success_criteria": [
+        "Separate observation from inference",
+        "Identify patterns",
+        "Propose a fair next test"
+      ],
+      "rubric_id": "analysis",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "P02",
+      "version": 1,
+      "title": "Fix the Timetable",
+      "track": "analysis",
+      "secondary_categories": [
+        "enterprise"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 20,
+      "status": "draft",
+      "scenario": "A class event timetable contains resource clashes and missing breaks.",
+      "deliverable": "Corrected schedule and explanation",
+      "success_criteria": [
+        "Spot the conflicts",
+        "Respect time constraints",
+        "Explain trade-offs"
+      ],
+      "rubric_id": "analysis",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "P03",
+      "version": 1,
+      "title": "Compare Travel Options",
+      "track": "analysis",
+      "secondary_categories": [
+        "enterprise"
+      ],
+      "grade_min": 8,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 30,
+      "status": "draft",
+      "scenario": "Compare fictional travel options by cost, time and environmental impact.",
+      "deliverable": "Decision matrix and a justified recommendation",
+      "success_criteria": [
+        "Use consistent criteria",
+        "Check calculations",
+        "Explain uncertainty"
+      ],
+      "rubric_id": "analysis",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "P04",
+      "version": 1,
+      "title": "Tell a Story with Data",
+      "track": "analysis",
+      "secondary_categories": [
+        "tech_ai",
+        "communication"
+      ],
+      "grade_min": 8,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 35,
+      "status": "draft",
+      "scenario": "Interpret an anonymised fictional survey of study habits.",
+      "deliverable": "Chart, two findings and one limitation",
+      "success_criteria": [
+        "Label data correctly",
+        "Avoid unsupported claims",
+        "Note sample limitations"
+      ],
+      "rubric_id": "analysis",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "L01",
+      "version": 1,
+      "title": "Two Teammates Disagree",
+      "track": "collaboration",
+      "secondary_categories": [
+        "communication",
+        "enterprise"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 20,
+      "status": "draft",
+      "scenario": "Two fictional teammates disagree about how to finish a project.",
+      "deliverable": "Fair conversation script and shared decision steps",
+      "success_criteria": [
+        "Represent both viewpoints",
+        "Avoid blame or insults",
+        "Agree on a fair process"
+      ],
+      "rubric_id": "collaboration",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "L02",
+      "version": 1,
+      "title": "Make a Team Plan",
+      "track": "collaboration",
+      "secondary_categories": [
+        "enterprise"
+      ],
+      "grade_min": 5,
+      "grade_max": 12,
+      "level": "starter",
+      "estimated_minutes": 20,
+      "status": "draft",
+      "scenario": "Four classmates must finish a model before a school showcase.",
+      "deliverable": "Role chart, timeline and backup plan",
+      "success_criteria": [
+        "Include all team members",
+        "Allocate realistic tasks",
+        "Handle a delay constructively"
+      ],
+      "rubric_id": "collaboration",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "L03",
+      "version": 1,
+      "title": "Lead a Project Retrospective",
+      "track": "collaboration",
+      "secondary_categories": [
+        "enterprise",
+        "analysis"
+      ],
+      "grade_min": 8,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 30,
+      "status": "draft",
+      "scenario": "A school project ran late. Help the team learn without blaming individuals.",
+      "deliverable": "Reflection notes, three improvements and next roles",
+      "success_criteria": [
+        "Listen to varied perspectives",
+        "Distinguish facts from blame",
+        "Define measurable improvements"
+      ],
+      "rubric_id": "collaboration",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    },
+    {
+      "id": "L04",
+      "version": 1,
+      "title": "Make an Inclusive Decision",
+      "track": "collaboration",
+      "secondary_categories": [
+        "communication",
+        "analysis"
+      ],
+      "grade_min": 8,
+      "grade_max": 12,
+      "level": "builder",
+      "estimated_minutes": 30,
+      "status": "draft",
+      "scenario": "Your team must choose one proposal when students disagree and one is not being heard.",
+      "deliverable": "Decision method, fairness rationale and action plan",
+      "success_criteria": [
+        "Invite quieter participants",
+        "Choose transparent criteria",
+        "Record a respectful decision"
+      ],
+      "rubric_id": "collaboration",
+      "student_steps": [
+        "Understand the scenario and constraints",
+        "Create your answer or project",
+        "Review the success criteria",
+        "Submit and reflect on feedback"
+      ]
+    }
+  ]
+}

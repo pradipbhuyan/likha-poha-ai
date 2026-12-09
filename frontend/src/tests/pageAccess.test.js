@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 
 import { ADMIN_ONLY_PAGES, isPageBlockedForRole } from "../utils/pageAccess";
 
@@ -11,10 +11,18 @@ const GUARDED_ADMIN_KEYS = [
   "adminQACenter", "learningSimulation", "performanceTests", "aiStudio",
   "guideThemes", "subscriptionSettings", "pricingCalculator",
   "productCatalogue", "paymentLogs", "usage", "salesIncentives", "adminChat",
-  "adminSchoolOutreach",
+  "adminSchoolOutreach", "futureSkillsStudio",
 ];
 
 describe("isPageBlockedForRole()", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  test("blocks Future Skills unless visibility is explicitly enabled", () => {
+    for (const value of ["", "false", "TRUE"]) {
+      vi.stubEnv("VITE_FUTURE_SKILLS_STUDENT_VISIBLE", value);
+      expect(isPageBlockedForRole("futureSkills", "student", "Grade 8")).toBe(true);
+    }
+  });
   test.each(GUARDED_ADMIN_KEYS)("preserves the existing admin-only guard for %s", (page) => {
     expect(ADMIN_ONLY_PAGES.has(page)).toBe(true);
     expect(isPageBlockedForRole(page, "admin")).toBe(false);
@@ -33,6 +41,22 @@ describe("isPageBlockedForRole()", () => {
   ])("does not block shared page %s for admin or %s", (page, otherRole) => {
     expect(isPageBlockedForRole(page, "admin")).toBe(false);
     expect(isPageBlockedForRole(page, otherRole)).toBe(false);
+  });
+
+  test("restricts Future Skills to eligible student and child profiles", () => {
+    vi.stubEnv("VITE_FUTURE_SKILLS_STUDENT_VISIBLE", "true");
+    for (const role of ["student", "child"]) {
+      for (let grade = 5; grade <= 12; grade++) {
+        expect(isPageBlockedForRole("futureSkills", role, grade)).toBe(false);
+        expect(isPageBlockedForRole("futureSkills", role, `Grade ${grade}`)).toBe(false);
+      }
+      for (const grade of [undefined, null, 4, 13, "Grade 4", "Grade 13", "8.0", true]) {
+        expect(isPageBlockedForRole("futureSkills", role, grade)).toBe(true);
+      }
+    }
+    for (const role of ["admin", "parent", "teacher", "principal", "sales", undefined, null]) {
+      expect(isPageBlockedForRole("futureSkills", role, "Grade 8")).toBe(true);
+    }
   });
 
   test("preserves the student-only Voice Tutor render guard", () => {

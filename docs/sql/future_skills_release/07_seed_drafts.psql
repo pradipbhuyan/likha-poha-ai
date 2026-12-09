@@ -1,0 +1,24 @@
+\set ON_ERROR_STOP on
+-- DO NOT EXECUTE: unverified draft-only content import proposal.
+-- Requires explicit owner approval, a separately approved isolated target,
+-- and a locally validated manifest. This script does not publish content.
+\if :{?actor_id}
+\else
+  \echo 'ERROR: actor_id is required'
+  \quit 3
+\endif
+\if :{?manifest_json}
+\else
+  \echo 'ERROR: manifest_json is required'
+  \quit 3
+\endif
+
+begin;
+set local lock_timeout = '2s';
+set local statement_timeout = '30s';
+select public.fsc_import_content_drafts(
+  :'actor_id'::uuid,
+  (:'manifest_json'::jsonb)->>'sha256',
+  :'manifest_json'::jsonb
+);
+commit;

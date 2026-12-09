@@ -1,0 +1,137 @@
+{
+  "version": "1.0.0",
+  "levels": {
+    "emerging": "Can identify part of the requirement but needs guidance; evidence is limited.",
+    "developing": "Addresses key requirements with some useful evidence and a few gaps.",
+    "proficient": "Addresses requirements clearly using appropriate evidence and constructive reflection.",
+    "advanced": "Shows independent, thoughtful work, strong evidence and substantive improvement."
+  },
+  "rubrics": [
+    {
+      "id": "tech_ai",
+      "criteria": [
+        {
+          "label": "Problem understanding",
+          "weight": 25
+        },
+        {
+          "label": "Functional solution or reasoning",
+          "weight": 30
+        },
+        {
+          "label": "Responsible and safe technology use",
+          "weight": 20
+        },
+        {
+          "label": "Clarity and reflection",
+          "weight": 25
+        }
+      ]
+    },
+    {
+      "id": "creativity",
+      "criteria": [
+        {
+          "label": "Original and varied ideas",
+          "weight": 30
+        },
+        {
+          "label": "Usefulness for intended user",
+          "weight": 25
+        },
+        {
+          "label": "Prototype or illustration",
+          "weight": 25
+        },
+        {
+          "label": "Iteration and reflection",
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "id": "communication",
+      "criteria": [
+        {
+          "label": "Understanding the audience",
+          "weight": 25
+        },
+        {
+          "label": "Listening and empathy",
+          "weight": 25
+        },
+        {
+          "label": "Clear explanation",
+          "weight": 30
+        },
+        {
+          "label": "Ethical, respectful persuasion",
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "id": "enterprise",
+      "criteria": [
+        {
+          "label": "Customer or community need",
+          "weight": 25
+        },
+        {
+          "label": "Practical plan and priorities",
+          "weight": 25
+        },
+        {
+          "label": "Resource and money reasoning",
+          "weight": 30
+        },
+        {
+          "label": "Reflection and responsibility",
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "id": "analysis",
+      "criteria": [
+        {
+          "label": "Framing the problem",
+          "weight": 25
+        },
+        {
+          "label": "Evidence and logic",
+          "weight": 35
+        },
+        {
+          "label": "Reasoned comparison",
+          "weight": 25
+        },
+        {
+          "label": "Clarity and improvement",
+          "weight": 15
+        }
+      ]
+    },
+    {
+      "id": "collaboration",
+      "criteria": [
+        {
+          "label": "Listening and inclusion",
+          "weight": 30
+        },
+        {
+          "label": "Fair decision process",
+          "weight": 25
+        },
+        {
+          "label": "Clear shared responsibilities",
+          "weight": 25
+        },
+        {
+          "label": "Reflection and improvement",
+          "weight": 20
+        }
+      ]
+    }
+  ]
+}

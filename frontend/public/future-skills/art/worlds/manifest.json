@@ -1,0 +1,79 @@
+{
+  "version": "2026-12-05",
+  "purpose": "Standalone original full-frame world landscape illustrations for Future Skills individual world pages, no baked-in student UI",
+  "note": "No automatic quest-stop positions are certified; align existing interactive React quest controls visually after screenshot inspection.",
+  "worlds": [
+    {
+      "slug": "ai-city",
+      "name": "AI City",
+      "track": "Technology & AI",
+      "width": 1672,
+      "height": 941,
+      "webp": "worlds/ai-city-scene.webp",
+      "png": "worlds/ai-city-scene.png",
+      "native_composition": true,
+      "baked_in_ui": false,
+      "quest_markers": "render as live React controls; coordinates require visual calibration"
+    },
+    {
+      "slug": "imagination-island",
+      "name": "Imagination Island",
+      "track": "Creativity",
+      "width": 1672,
+      "height": 941,
+      "webp": "worlds/imagination-island-scene.webp",
+      "png": "worlds/imagination-island-scene.png",
+      "native_composition": true,
+      "baked_in_ui": false,
+      "quest_markers": "render as live React controls; coordinates require visual calibration"
+    },
+    {
+      "slug": "communication-bridge",
+      "name": "Communication Bridge",
+      "track": "Communication",
+      "width": 1672,
+      "height": 941,
+      "webp": "worlds/communication-bridge-scene.webp",
+      "png": "worlds/communication-bridge-scene.png",
+      "native_composition": true,
+      "baked_in_ui": false,
+      "quest_markers": "render as live React controls; coordinates require visual calibration"
+    },
+    {
+      "slug": "enterprise-village",
+      "name": "Enterprise Village",
+      "track": "Enterprise",
+      "width": 1672,
+      "height": 941,
+      "webp": "worlds/enterprise-village-scene.webp",
+      "png": "worlds/enterprise-village-scene.png",
+      "native_composition": true,
+      "baked_in_ui": false,
+      "quest_markers": "render as live React controls; coordinates require visual calibration"
+    },
+    {
+      "slug": "discovery-observatory",
+      "name": "Discovery Observatory",
+      "track": "Analysis",
+      "width": 1672,
+      "height": 941,
+      "webp": "worlds/discovery-observatory-scene.webp",
+      "png": "worlds/discovery-observatory-scene.png",
+      "native_composition": true,
+      "baked_in_ui": false,
+      "quest_markers": "render as live React controls; coordinates require visual calibration"
+    },
+    {
+      "slug": "teamwork-base",
+      "name": "Teamwork Base",
+      "track": "Collaboration",
+      "width": 1672,
+      "height": 941,
+      "webp": "worlds/teamwork-base-scene.webp",
+      "png": "worlds/teamwork-base-scene.png",
+      "native_composition": true,
+      "baked_in_ui": false,
+      "quest_markers": "render as live React controls; coordinates require visual calibration"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+.fs-student .fs-planner { padding: 1rem; margin: 1rem 0; border: 1px solid var(--fs-border); border-radius: .9rem; background: var(--fs-surface); }
+.fs-student .fs-planner nav ol { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; }
+.fs-student .fs-planner nav li { padding: .45rem .65rem; border: 1px solid var(--fs-border); border-radius: .5rem; }
+.fs-student .fs-planner nav [aria-current="step"] { border-color: #2563eb; background: var(--fs-selected); font-weight: 700; }
+.fs-student .fs-planner label { display: grid; gap: .5rem; margin: 1rem 0; font-weight: 700; }
+.fs-student .fs-planner textarea { width: 100%; box-sizing: border-box; font: inherit; }
+.fs-student .fs-planner progress { width: 100%; accent-color: #2563eb; }
+.fs-student .fs-planner-art { display: block; width: min(100%, 32rem); height: auto; margin: 1rem auto; border-radius: 1rem; }
+.fs-student .fs-planner-screens, .fs-student .fs-planner-review-screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.fs-student .fs-phone-designer { min-width: 0; padding: 1rem; border: 1px solid var(--fs-border); border-radius: 1rem; background: var(--adventure-panel); }
+.fs-student .fs-phone-designer h5 { margin: 0; font-size: 1.1rem; }
+.fs-student .fs-phone-designer input, .fs-student .fs-phone-designer select { width: 100%; box-sizing: border-box; font: inherit; min-height: 2.75rem; }
+.fs-student .fs-phone-designer :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+.fs-student .fs-phone-preview { box-sizing: border-box; width: min(100%, 18rem); min-height: 22rem; margin: 1rem auto; padding: .75rem; border: 7px solid #172554; border-radius: 2rem; background: #fff; color: #172554; overflow-wrap: anywhere; }
+.fs-student .fs-phone-speaker { display: block; width: 3rem; height: .3rem; margin: 0 auto .8rem; border-radius: 1rem; background: #172554; }
+.fs-student .fs-phone-content { padding: .8rem; }
+.fs-student .fs-phone-kicker { color: #2563eb; font-size: .7rem; font-weight: 700; letter-spacing: .06em; }
+.fs-student .fs-phone-content h6 { margin: .5rem 0; font-size: 1.2rem; }
+.fs-student .fs-phone-purpose, .fs-student .fs-phone-empty { font-size: .85rem; white-space: pre-wrap; }
+.fs-student .fs-phone-empty { color: #52627a; }
+.fs-student .fs-phone-element { margin: .55rem 0; padding: .7rem; border-radius: .6rem; background: #eff6ff; color: #172554; }
+.fs-student .fs-phone-element--button { background: #2563eb; color: white; text-align: center; }
+.fs-student .fs-phone-element--text { padding: .3rem 0; background: transparent; }
+.fs-student .fs-phone-elements h6 { margin: 1rem 0 .5rem; font-size: 1rem; }
+.fs-student .fs-phone-elements fieldset { min-width: 0; margin: .75rem 0; border: 1px solid var(--fs-border); border-radius: .6rem; }
+.fs-student .fs-phone-elements button { min-height: 2.75rem; }
+.fs-student .fs-planner-screen { min-width: 0; max-width: 420px; padding: 1rem; border: 4px solid var(--fs-border); border-radius: 1.5rem; background: var(--adventure-panel); }
+.fs-student .fs-planner-review-phone { min-width: 0; padding: 1rem; border: 3px solid var(--fs-border); border-radius: 1.4rem; background: var(--adventure-panel); }
+.fs-student .fs-planner-review-speaker { display: block; width: 3rem; height: .3rem; margin: 0 auto .8rem; border-radius: 1rem; background: var(--fs-border); }
+.fs-student .fs-planner-review-phone h5, .fs-student .fs-planner-review-story h5 { margin: .4rem 0; font-size: 1rem; }
+.fs-student .fs-planner-review-phone p, .fs-student .fs-planner-review-story p, .fs-student .fs-planner-review-context p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.fs-student .fs-planner-review-story, .fs-student .fs-planner-review-context { margin: .75rem 0; padding: .8rem; border: 1px solid var(--fs-border); border-radius: .8rem; background: var(--adventure-panel); }
+@media (max-width: 700px) {
+  .fs-student .fs-planner-screens, .fs-student .fs-planner-review-screens { grid-template-columns: minmax(0, 1fr); }
+}
+.fs-student .fs-planner-phone-top { display: flex; justify-content: center; padding-bottom: .5rem; }
+.fs-student .fs-planner-phone-top span { width: 3.5rem; height: .35rem; border-radius: 1rem; background: var(--fs-border); }
+.fs-student .fs-planner-phone-bottom { justify-self: center; width: 4rem; height: .3rem; border-radius: 1rem; background: var(--fs-border); }
+.fs-student .fs-planner dl { display: grid; gap: .75rem; }
+.fs-student .fs-planner dt { font-weight: 700; }
+.fs-student .fs-planner dd { margin: .25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }

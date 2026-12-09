@@ -1,0 +1,11 @@
+.fs-student .fs-quest-briefing { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; align-items: center; margin: 1rem 0; padding: 1rem; border: 1px solid var(--fs-border); border-radius: 1rem; background: var(--fs-surface); }
+.fs-student .fs-quest-briefing picture { display: block; min-width: 0; }
+.fs-student .fs-quest-briefing img { display: block; width: 100%; height: auto; border-radius: .75rem; }
+.fs-student .fs-quest-briefing h3 { margin: .25rem 0; }
+.fs-student .fs-quest-briefing p { line-height: 1.5; }
+.fs-student .fs-briefing-stages { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; counter-reset: mission-stage; }
+.fs-student .fs-briefing-stages li { display: flex; align-items: center; gap: .4rem; padding: .4rem .6rem; border: 1px solid var(--fs-border); border-radius: .7rem; }
+.fs-student .fs-briefing-stages li::before { counter-increment: mission-stage; content: counter(mission-stage); display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #2563eb; color: white; font-weight: 700; }
+@media (max-width: 700px) {
+  .fs-student .fs-quest-briefing { grid-template-columns: minmax(0, 1fr); }
+}

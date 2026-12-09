@@ -25,7 +25,7 @@ export const ADMIN_PAGE_KEYS = new Set([
   "performanceTests", "aiStudio", "guideThemes", "subscriptionSettings",
   "pricingCalculator", "productCatalogue", "paymentLogs", "usage", "salesLeads",
   "salesIncentives", "adminSchoolOutreach", "salesDemo", "salesCollaterals",
-  "adminChat", "examPrep", "leaderboard", "changePassword",
+  "adminChat", "examPrep", "leaderboard", "changePassword", "futureSkillsStudio",
 ]);
 
 export function adminLocation(search) {

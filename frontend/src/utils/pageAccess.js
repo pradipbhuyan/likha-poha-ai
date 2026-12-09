@@ -19,17 +19,29 @@ export const ADMIN_ONLY_PAGES = new Set([
   "adminQACenter", "learningSimulation", "performanceTests", "aiStudio",
   "guideThemes", "subscriptionSettings", "pricingCalculator",
   "productCatalogue", "paymentLogs", "usage", "salesIncentives", "adminChat",
-  "adminSchoolOutreach",
+  "adminSchoolOutreach", "futureSkillsStudio",
 ]);
 
 export const STUDENT_ONLY_PAGES = new Set([
   "likhaVoiceTutor",
 ]);
 
-/** Return true when `role` must not render `activePage`. */
-export function isPageBlockedForRole(activePage, role) {
+/** Match the eligible grade formats accepted by the Future Skills API. */
+export function isFutureSkillsGradeEligible(grade) {
+  if (typeof grade === "number") return Number.isInteger(grade) && grade >= 5 && grade <= 12;
+  return typeof grade === "string" && /^(?:Grade\s*)?(?:[5-9]|1[0-2])$/i.test(grade.trim());
+}
+
+/** UI visibility only. Server-side authentication and authorization remain mandatory. */
+export function isFutureSkillsVisible() {
+  return import.meta.env.VITE_FUTURE_SKILLS_STUDENT_VISIBLE === "true";
+}
+
+/** Return true when the user must not render `activePage`. */
+export function isPageBlockedForRole(activePage, role, grade) {
   return (
     (ADMIN_ONLY_PAGES.has(activePage) && role !== "admin") ||
-    (STUDENT_ONLY_PAGES.has(activePage) && role !== "student")
+    (STUDENT_ONLY_PAGES.has(activePage) && role !== "student") ||
+    (activePage === "futureSkills" && (!isFutureSkillsVisible() || !["student", "child"].includes(role) || !isFutureSkillsGradeEligible(grade)))
   );
 }

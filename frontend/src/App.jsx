@@ -53,6 +53,8 @@ import {
 import LessonsPage from "./pages/LessonsPage";
 import DoubtPage from "./pages/DoubtPage";
 import LikhaVoiceTutorPage from "./pages/LikhaVoiceTutorPage";
+import FutureSkillsPage from "./pages/FutureSkillsPage";
+import AdminFutureSkillsPage from "./pages/AdminFutureSkillsPage";
 import MockTestPage from "./pages/MockTestPage";
 import BoardPapersPage from "./pages/BoardPapersPage";
 import ResourcesPage from "./pages/ResourcesPage";
@@ -153,6 +155,15 @@ const PAGE_META = {
     title: "Likha Voice Tutor",
     subtitle: "Ask an academic question and hear Likha explain it clearly.",
     icon: "🎙️",
+  },
+  futureSkills: {
+    title: "Skills for the Future",
+    subtitle: "Explore your interests and develop practical skills.",
+    icon: "🚀",
+  },
+  futureSkillsStudio: {
+    title: "Future Skills Studio",
+    subtitle: "Manage and review future skills content.",
   },
   mockTest: {
     title: "Mock Test",
@@ -1261,6 +1272,7 @@ function App() {
 
   function handleLogout() {
     /** Clear the local session and force the app back to the login page. */
+    if (!window.dispatchEvent(new Event("likhapoha-before-navigation", { cancelable: true }))) return;
     setUser(null);
     setRoutePath("/");
     localStorage.removeItem("tutor_user");
@@ -1278,6 +1290,7 @@ function App() {
 
   function handlePageChange(page, options) {
     /** Switch pages, close mobile navigation, and remember the last selected page. */
+    if (page !== activePage && !window.dispatchEvent(new Event("likhapoha-before-navigation", { cancelable: true }))) return;
     if (user?.role === "admin" && ADMIN_PAGE_KEYS.has(page)) {
       const url = new URL(window.location.href);
       const previous = { ...window.history.state, adminPage: activePage };
@@ -1952,7 +1965,7 @@ function App() {
 
   function renderPage() {
     /** Render the active page component while keeping all routing state inside the app shell. */
-    if (isPageBlockedForRole(activePage, user?.role)) return null;
+    if (isPageBlockedForRole(activePage, user?.role, user?.grade)) return null;
     switch (activePage) {
       case "dashboard":
         return (
@@ -1989,6 +2002,10 @@ function App() {
         return <DoubtPage user={user} setActivePage={handlePageChange} />;
       case "likhaVoiceTutor":
         return <LikhaVoiceTutorPage user={user} />;
+      case "futureSkills":
+        return <FutureSkillsPage grade={user?.grade} />;
+      case "futureSkillsStudio":
+        return <AdminFutureSkillsPage />;
       case "mockTest":
         return <MockTestPage user={user} setActivePage={handlePageChange} />;
       case "boardPapers":
@@ -2134,7 +2151,7 @@ function App() {
         setMobileNavOpen={setMobileNavOpen}
       />
 
-      <main className="main-content premium-main">
+      <main className={`main-content premium-main${activePage === "futureSkills" && user?.role === "student" ? " future-skills-main" : ""}`}>
         <header className="topbar">
           <button
             className="mobile-menu-btn"
@@ -2294,15 +2311,23 @@ function App() {
             {renderPage()}
           </motion.section>
         </AnimatePresence>
+        {user?.canReportIssues === true && ["futureSkills", "futureSkillsStudio"].includes(activePage) && (
+          <div className="fs-report-action">
+            <button data-testid="global-report-issue-btn" type="button"
+              onClick={() => setReportBugOpen(true)} title="Report an issue">
+              🐛 Report Issue
+            </button>
+          </div>
+        )}
+        <ChatWidget inlineLauncher={["futureSkills", "futureSkillsStudio"].includes(activePage)} />
       </main>
 
-      <ChatWidget />
       <PlatformChat user={user} />
 
       {/* Global floating Report Issue button — visible to student/parent/teacher */}
       {user && user.canReportIssues === true && (
         <>
-          <button
+          {!["futureSkills", "futureSkillsStudio"].includes(activePage) && <button
             data-testid="global-report-issue-btn"
             onClick={() => setReportBugOpen(true)}
             title="Report an issue"
@@ -2312,7 +2337,7 @@ function App() {
               cursor:"pointer", boxShadow:"0 4px 16px rgba(7,26,59,0.4)",
               display:"flex", alignItems:"center", gap:6 }}>
             🐛 Report Issue
-          </button>
+          </button>}
           <ReportIssueModal
             open={reportBugOpen}
             onClose={() => setReportBugOpen(false)}

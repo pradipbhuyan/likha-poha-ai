@@ -1,0 +1,224 @@
+{
+  "version": "1.0.0",
+  "type": "interest_self_report",
+  "estimated_minutes": 8,
+  "title": "Future Skills Compass",
+  "categories": [
+    {
+      "key": "tech_ai",
+      "label": "Technology & AI",
+      "description": "AI, digital tools, coding and safe technology use"
+    },
+    {
+      "key": "creativity",
+      "label": "Creativity & Design",
+      "description": "New ideas, design, stories and prototyping"
+    },
+    {
+      "key": "communication",
+      "label": "Communication & Sales",
+      "description": "Listening, explaining, presenting and ethical persuasion"
+    },
+    {
+      "key": "enterprise",
+      "label": "Entrepreneurship & Leadership",
+      "description": "Organising, budgeting, taking initiative and helping a team"
+    },
+    {
+      "key": "analysis",
+      "label": "Analytical Thinking & Problem-Solving",
+      "description": "Reasoning, patterns, testing and decisions"
+    }
+  ],
+  "options": [
+    {
+      "value": 1,
+      "label": "Not interested"
+    },
+    {
+      "value": 2,
+      "label": "A little interested"
+    },
+    {
+      "value": 3,
+      "label": "Not sure yet"
+    },
+    {
+      "value": 4,
+      "label": "Interested"
+    },
+    {
+      "value": 5,
+      "label": "Very interested"
+    }
+  ],
+  "response_scales": {
+    "INTEREST": [
+      {"value": 1, "label": "Not interested"},
+      {"value": 2, "label": "A little interested"},
+      {"value": 3, "label": "Not sure yet"},
+      {"value": 4, "label": "Interested"},
+      {"value": 5, "label": "Very interested"}
+    ],
+    "AGREEMENT": [
+      {"value": 1, "label": "Strongly disagree"},
+      {"value": 2, "label": "Disagree"},
+      {"value": 3, "label": "Not sure yet"},
+      {"value": 4, "label": "Agree"},
+      {"value": 5, "label": "Strongly agree"}
+    ]
+  },
+  "questions": [
+    {
+      "id": "FS-01",
+      "response_scale": "INTEREST",
+      "category": "tech_ai",
+      "prompt": "I would enjoy using AI tools to help create something useful for my school."
+    },
+    {
+      "id": "FS-02",
+      "response_scale": "INTEREST",
+      "category": "creativity",
+      "prompt": "I would enjoy imagining three different ways to improve an everyday object."
+    },
+    {
+      "id": "FS-03",
+      "response_scale": "INTEREST",
+      "category": "communication",
+      "prompt": "I would enjoy explaining an idea to a small group of classmates."
+    },
+    {
+      "id": "FS-04",
+      "response_scale": "INTEREST",
+      "category": "enterprise",
+      "prompt": "I would enjoy organising a small school activity with a clear plan."
+    },
+    {
+      "id": "FS-05",
+      "response_scale": "INTEREST",
+      "category": "analysis",
+      "prompt": "I would enjoy working through a tricky logic puzzle."
+    },
+    {
+      "id": "FS-06",
+      "response_scale": "INTEREST",
+      "category": "tech_ai",
+      "prompt": "I would like figuring out how an app or website works."
+    },
+    {
+      "id": "FS-07",
+      "response_scale": "INTEREST",
+      "category": "creativity",
+      "prompt": "I would like designing a poster, animation or short story to share an idea."
+    },
+    {
+      "id": "FS-08",
+      "response_scale": "INTEREST",
+      "category": "communication",
+      "prompt": "I would like asking someone questions to understand what they need."
+    },
+    {
+      "id": "FS-09",
+      "response_scale": "INTEREST",
+      "category": "enterprise",
+      "prompt": "I would like working out costs and prices for a pretend school-fair stall."
+    },
+    {
+      "id": "FS-10",
+      "response_scale": "INTEREST",
+      "category": "analysis",
+      "prompt": "I would like comparing evidence before deciding which solution is best."
+    },
+    {
+      "id": "FS-11",
+      "response_scale": "INTEREST",
+      "category": "tech_ai",
+      "prompt": "I would enjoy learning to write simple instructions for a computer or robot."
+    },
+    {
+      "id": "FS-12",
+      "response_scale": "INTEREST",
+      "category": "creativity",
+      "prompt": "I would enjoy drawing or building a model of an invention."
+    },
+    {
+      "id": "FS-13",
+      "response_scale": "INTEREST",
+      "category": "communication",
+      "prompt": "I would enjoy giving a short presentation about something I care about."
+    },
+    {
+      "id": "FS-14",
+      "response_scale": "INTEREST",
+      "category": "enterprise",
+      "prompt": "I would enjoy dividing a group project into jobs and helping everyone contribute."
+    },
+    {
+      "id": "FS-15",
+      "response_scale": "INTEREST",
+      "category": "analysis",
+      "prompt": "I would enjoy investigating why an experiment or plan did not work."
+    },
+    {
+      "id": "FS-16",
+      "response_scale": "INTEREST",
+      "category": "tech_ai",
+      "prompt": "I would like checking whether an answer from an AI tool is actually correct."
+    },
+    {
+      "id": "FS-17",
+      "response_scale": "INTEREST",
+      "category": "creativity",
+      "prompt": "I would like improving my first idea after someone gives me feedback."
+    },
+    {
+      "id": "FS-18",
+      "response_scale": "INTEREST",
+      "category": "communication",
+      "prompt": "I would like helping two people understand each other when they disagree."
+    },
+    {
+      "id": "FS-19",
+      "response_scale": "INTEREST",
+      "category": "enterprise",
+      "prompt": "I would like spotting a problem in my community and planning a solution."
+    },
+    {
+      "id": "FS-20",
+      "response_scale": "INTEREST",
+      "category": "analysis",
+      "prompt": "I would like finding interesting patterns in numbers or charts."
+    },
+    {
+      "id": "FS-21",
+      "response_scale": "INTEREST",
+      "category": "tech_ai",
+      "prompt": "I would enjoy using digital tools to organise information or make a project easier."
+    },
+    {
+      "id": "FS-22",
+      "response_scale": "INTEREST",
+      "category": "creativity",
+      "prompt": "I would enjoy inventing the rules or characters for a new game."
+    },
+    {
+      "id": "FS-23",
+      "response_scale": "INTEREST",
+      "category": "communication",
+      "prompt": "I would enjoy recommending a useful product by explaining its benefits honestly."
+    },
+    {
+      "id": "FS-24",
+      "response_scale": "INTEREST",
+      "category": "enterprise",
+      "prompt": "I would enjoy making a plan when several important tasks need to be finished."
+    },
+    {
+      "id": "FS-25",
+      "response_scale": "INTEREST",
+      "category": "analysis",
+      "prompt": "I would enjoy breaking a big problem into smaller steps to solve it."
+    }
+  ],
+  "disclaimer": "This explores interests, not ability, intelligence, personality, or career suitability. Answers may change as you grow."
+}

@@ -1,0 +1,12 @@
+.fs-student .fs-activity-steps { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; }
+.fs-student .fs-activity-steps li { padding: .5rem .75rem; border: 1px solid var(--fs-border); border-radius: .6rem; }
+.fs-student .fs-activity-steps [aria-current="step"] { border-color: #2563eb; background: var(--fs-selected); font-weight: 700; }
+.fs-student .fs-objective-scenario { padding: 1rem; margin: 1rem 0; border: 1px solid var(--fs-border); border-radius: .75rem; background: var(--fs-surface); }
+.fs-student .fs-scenario-readings { width: 100%; border-collapse: collapse; margin-top: .75rem; background: var(--adventure-panel); }
+.fs-student .fs-scenario-readings caption { text-align: left; font-weight: 700; padding: .5rem 0; }
+.fs-student .fs-scenario-readings th, .fs-student .fs-scenario-readings td { text-align: left; padding: .65rem; border: 1px solid var(--fs-border); }
+.fs-student .fs-scenario-evidence, .fs-student .fs-scenario-claim { margin-top: .75rem; padding: .8rem 1rem; border: 1px solid var(--fs-border); border-left: 4px solid #2563eb; border-radius: .65rem; background: var(--adventure-panel); overflow-wrap: anywhere; }
+.fs-student .fs-scenario-claim { border-left-style: dashed; }
+.fs-student .fs-scenario-evidence p, .fs-student .fs-scenario-claim p { margin: .4rem 0 0; }
+.fs-student .fs-objective .fs-option { min-height: 56px; }
+.fs-student .fs-objective .fs-option:focus-within { outline: 3px solid var(--fs-focus); outline-offset: 2px; }

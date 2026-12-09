@@ -1,0 +1,89 @@
+.fs-student .do-workspace,
+.fs-student .do-review {
+  color: #122c39;
+  background: #f2f9f8;
+  border: 1px solid #47786f;
+  border-radius: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fs-student .do-workspace > fieldset {
+  border: 0;
+  padding: 0;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.fs-student .do-workspace > fieldset > label {
+  display: grid;
+  gap: .4rem;
+  margin: 1rem 0;
+  font-weight: 600;
+}
+.fs-student .do-workspace textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 6rem;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.5;
+}
+.fs-student .do-readings {
+  list-style: none;
+  display: grid;
+  gap: .6rem;
+  padding: 0;
+}
+.fs-student .do-readings li {
+  display: grid;
+  grid-template-columns: minmax(5rem, auto) minmax(2rem, 1fr) auto;
+  align-items: center;
+  gap: .6rem;
+}
+.fs-student .do-bar-track {
+  display: block;
+  height: .8rem;
+  background: #d3e9e4;
+  border: 1px solid #47786f;
+  border-radius: 1rem;
+}
+.fs-student .do-bar {
+  display: block;
+  height: 100%;
+  background: #176458;
+  border-radius: inherit;
+}
+.fs-student .do-clues {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: .8rem;
+}
+.fs-student .do-clue {
+  min-width: 0;
+  border: 1px solid #47786f;
+  border-radius: .7rem;
+  padding: .75rem;
+}
+.fs-student .do-clue label {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  margin: .4rem 1rem .4rem 0;
+}
+.fs-student .do-workspace :focus-visible {
+  outline: 3px solid #9b4700;
+  outline-offset: 3px;
+}
+body.dark-mode .fs-student .do-workspace,
+body.dark-mode .fs-student .do-review {
+  color: #f2f8ff;
+  background: #102f32;
+  border-color: #9bd3c8;
+}
+body.dark-mode .fs-student .do-bar-track {
+  background: #163f42;
+  border-color: #9bd3c8;
+}
+body.dark-mode .fs-student .do-bar { background: #75d9bf; }
+body.dark-mode .fs-student .do-clue { border-color: #9bd3c8; }
+body.dark-mode .fs-student .do-workspace :focus-visible { outline-color: #ffd36b; }
