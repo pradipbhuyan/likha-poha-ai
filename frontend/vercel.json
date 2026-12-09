@@ -5,5 +5,10 @@
       "destination": "/"
     }
   ],
-  "ignoreCommand": "exit 1"
+  "ignoreCommand": "exit 1",
+  "git": {
+    "deploymentEnabled": {
+      "feature/future-skills-compass-mvp": false
+    }
+  }
 }
