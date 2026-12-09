@@ -2,6 +2,10 @@
 
 Six original illustrated world environments were cropped from the generated six-scene concept sheet. Each is free of embedded titles, buttons, progress counts, and labels. The artwork itself is NOT interactive; implement meaningful status, titles, and actions in React.
 
+## Owner-attested AI-generated provenance
+
+According to the project owner, the Future Skills illustrations were generated specifically for Likha Poha AI using AI tools operated through the owner's own accounts. Independent verification of individual tool licence terms and publication rights has not been completed.
+
 ## Image files
 
 - `worlds/<slug>.webp`: **preferred sharp panoramic hero** for wide desktop world pages (832px wide).
