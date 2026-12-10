@@ -22,6 +22,8 @@ import { isEnterpriseQuest, parseEnterprise } from "./futureSkillsEnterpriseData
 import FutureSkillsDiscoveryWater, { DiscoveryWaterReview } from "./FutureSkillsDiscoveryWater";
 import FutureSkillsDiscoveryActivities, { DiscoveryActivityReview } from "./FutureSkillsDiscoveryActivities";
 import { isDiscoveryQuest, parseDiscovery } from "./futureSkillsDiscoveryData";
+import FutureSkillsAiCity, { AiCityReview } from "./FutureSkillsAiCity";
+import { isAiCityProject, parseAiCityProject } from "./futureSkillsAiCityData";
 import { describePhoneDesign } from "./FutureSkillsPhoneDesigner";
 import { PassportAdventure, WorldIcon, WORLDS, questState, deriveAchievements, scoreLabel, interestBand } from "./FutureSkillsAdventure";
 import FutureSkillsQuestMap, { MAP_WORLDS, WorldScene, matchingWork, questAction } from "./FutureSkillsQuestMap";
@@ -447,6 +449,8 @@ export default function FutureSkillsJourney({ studentId, onBack, categories = []
   const discoveryWaterReview = isDiscoveryWater ? parseDiscovery(savedArtifact, "P01") : null;
   const isDiscoveryActivity = isDiscoveryQuest(workspace?.challenge) && ["P02", "P03", "P04"].includes(workspace.challenge.id);
   const discoveryActivityReview = isDiscoveryActivity ? parseDiscovery(savedArtifact, workspace.challenge.id) : null;
+  const isAiProject = isAiCityProject(workspace?.challenge);
+  const aiReview = isAiProject ? parseAiCityProject(savedArtifact, workspace.challenge.id) : null;
   const WorkspaceGuide = isStudyPlanner(workspace?.challenge) || isSchoolBag(workspace?.challenge) || isLearningGame(workspace?.challenge) || isClassroom(workspace?.challenge) || isWaterLab(workspace?.challenge) || isExplainSimply || isListeningBoard || isCommunicationStages || isEnterpriseTimeline || isEnterprisePricing || isEnterpriseBudget || isEnterpriseCommunity ? "details" : "div";
   const latest = selectedAttemptId
     ? workspace?.attempts?.find((attempt) => attempt.id === selectedAttemptId)
@@ -581,6 +585,8 @@ export default function FutureSkillsJourney({ studentId, onBack, categories = []
           ? <FutureSkillsDiscoveryWater key={`${workspace.challenge.id}:${workspace.challenge.version}`} artifact={artifact} disabled={loading || !!pending || conflict} onChange={updateEnterpriseArtifact} />
         : isDiscoveryActivity
           ? <FutureSkillsDiscoveryActivities key={`${workspace.challenge.id}:${workspace.challenge.version}`} quest={workspace.challenge.id} artifact={artifact} disabled={loading || !!pending || conflict} onChange={updateEnterpriseArtifact} />
+        : isAiProject
+          ? <FutureSkillsAiCity key={`${workspace.challenge.id}:${workspace.challenge.version}`} quest={workspace.challenge.id} artifact={artifact} disabled={loading || !!pending || conflict} onChange={setArtifact} />
         : <>
           <p>Describe sketches or recordings in writing. Please do not include personal information.</p>
           <label htmlFor="fs-artifact">Your written work</label>
@@ -590,7 +596,7 @@ export default function FutureSkillsJourney({ studentId, onBack, categories = []
         <div>
           <h4 id="fs-project-review-title">Review your saved work</h4>
           <p><strong>Deliverable:</strong> {workspace.challenge.deliverable}</p>
-          {discoveryWaterReview ? <DiscoveryWaterReview value={discoveryWaterReview} /> : discoveryActivityReview ? <DiscoveryActivityReview value={discoveryActivityReview} /> : enterpriseReview ? (isEnterpriseTimeline ? <EnterpriseTimelineReview value={enterpriseReview} /> : isEnterprisePricing ? <EnterprisePricingReview value={enterpriseReview} /> : isEnterpriseBudget ? <EnterpriseBudgetReview value={enterpriseReview} /> : <EnterpriseCommunityReview value={enterpriseReview} />) : stagesReview ? <CommunicationStagesReview value={stagesReview} /> : listeningReview ? <ListeningBoardReview value={listeningReview} /> : explainReview ? <ExplainSimplyReview value={explainReview} /> : waterReview ? <WaterLabReview value={waterReview} /> : classroomReview ? <ClassroomReview value={classroomReview} /> : gameReview ? <LearningGameReview value={gameReview} /> : bagReview ? <SchoolBagReview value={bagReview} /> : plannerReview ? <div className="fs-planner-review">
+          {aiReview ? <AiCityReview value={aiReview} /> : discoveryWaterReview ? <DiscoveryWaterReview value={discoveryWaterReview} /> : discoveryActivityReview ? <DiscoveryActivityReview value={discoveryActivityReview} /> : enterpriseReview ? (isEnterpriseTimeline ? <EnterpriseTimelineReview value={enterpriseReview} /> : isEnterprisePricing ? <EnterprisePricingReview value={enterpriseReview} /> : isEnterpriseBudget ? <EnterpriseBudgetReview value={enterpriseReview} /> : <EnterpriseCommunityReview value={enterpriseReview} />) : stagesReview ? <CommunicationStagesReview value={stagesReview} /> : listeningReview ? <ListeningBoardReview value={listeningReview} /> : explainReview ? <ExplainSimplyReview value={explainReview} /> : waterReview ? <WaterLabReview value={waterReview} /> : classroomReview ? <ClassroomReview value={classroomReview} /> : gameReview ? <LearningGameReview value={gameReview} /> : bagReview ? <SchoolBagReview value={bagReview} /> : plannerReview ? <div className="fs-planner-review">
             <div className="fs-planner-review-context"><p><strong>{PLANNER_LABELS.need}:</strong> {plannerReview.need || "Not yet added"}</p><p><strong>{PLANNER_LABELS.features}:</strong> {plannerReview.features || "Not yet added"}</p></div>
             <h5>Three app-screen concepts</h5>
             <p>Each description can include the screen's purpose and annotations.</p>
@@ -645,7 +651,9 @@ export default function FutureSkillsJourney({ studentId, onBack, categories = []
       {latest.feedback.feedback && <p>{latest.feedback.feedback}</p>}
       {workspace.challenge.assessment_method !== "OBJECTIVE" && <section aria-label="Submitted work">
         <h4>Submitted work</h4>
-        {isDiscoveryWater && parseDiscovery(latest.artifact, "P01")
+        {isAiProject && parseAiCityProject(latest.artifact, workspace.challenge.id)
+          ? <AiCityReview value={parseAiCityProject(latest.artifact, workspace.challenge.id)} />
+          : isDiscoveryWater && parseDiscovery(latest.artifact, "P01")
           ? <DiscoveryWaterReview value={parseDiscovery(latest.artifact, "P01")} />
           : isDiscoveryActivity && parseDiscovery(latest.artifact, workspace.challenge.id)
           ? <DiscoveryActivityReview value={parseDiscovery(latest.artifact, workspace.challenge.id)} />

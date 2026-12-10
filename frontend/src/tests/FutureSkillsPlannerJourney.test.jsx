@@ -34,7 +34,7 @@ test("guided planner saves and reopens the existing revisioned artifact", async 
   fireEvent.change(screen.getByLabelText("Useful features"), { target: { value: "Reminders" } });
   fireEvent.click(screen.getByRole("button", { name: "Next stage" }));
   ["Tasks", "Calendar", "Settings"].forEach((value, index) => {
-    fireEvent.change(screen.getByLabelText(`Screen ${index + 1} annotations`), { target: { value } });
+    fireEvent.change(screen.getByLabelText(`Screen ${index + 1} purpose`), { target: { value } });
   });
   fireEvent.click(screen.getByRole("button", { name: "Next stage" }));
   fireEvent.change(screen.getByLabelText("User story"), { target: { value: "Plan my work" } });
@@ -48,7 +48,7 @@ test("guided planner saves and reopens the existing revisioned artifact", async 
   fireEvent.click(screen.getByRole("button", { name: "Review saved draft" }));
   expect(screen.getByRole("heading", { name: "Review your saved work" })).toBeInTheDocument();
   expect(screen.getByText("Remember assignments")).toBeInTheDocument();
-  ["Tasks", "Calendar", "Settings", "Plan my work", "Keep details private", "Describe a learner need"].forEach((value) => {
+  ["Purpose: Tasks", "Purpose: Calendar", "Purpose: Settings", "Plan my work", "Keep details private", "Describe a learner need"].forEach((value) => {
     expect(screen.getByText(value)).toBeInTheDocument();
   });
   expect(screen.getAllByText("Purpose and annotations")).toHaveLength(3);

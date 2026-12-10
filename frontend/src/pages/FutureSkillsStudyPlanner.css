@@ -18,6 +18,10 @@
 .fs-student .fs-phone-content h6 { margin: .5rem 0; font-size: 1.2rem; }
 .fs-student .fs-phone-purpose, .fs-student .fs-phone-empty { font-size: .85rem; white-space: pre-wrap; }
 .fs-student .fs-phone-empty { color: #52627a; }
+/* The preview stays white even when global dark-mode typography is active. */
+body.dark-mode .fs-student .fs-phone-preview .fs-phone-kicker { color: #1d4ed8 !important; }
+body.dark-mode .fs-student .fs-phone-preview .fs-phone-purpose,
+body.dark-mode .fs-student .fs-phone-preview .fs-phone-empty { color: #334155 !important; }
 .fs-student .fs-phone-element { margin: .55rem 0; padding: .7rem; border-radius: .6rem; background: #eff6ff; color: #172554; }
 .fs-student .fs-phone-element--button { background: #2563eb; color: white; text-align: center; }
 .fs-student .fs-phone-element--text { padding: .3rem 0; background: transparent; }

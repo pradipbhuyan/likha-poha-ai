@@ -1,0 +1,136 @@
+.fs-student .ac-workspace {
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid #5264a6;
+  border-radius: 1rem;
+  color: #17254d;
+  background: #f5f7ff;
+  overflow-wrap: anywhere;
+}
+.fs-student .ac-workspace h4,
+.fs-student .ac-workspace h5 { margin: .5rem 0; }
+.fs-student .ac-workspace fieldset {
+  min-width: 0;
+  margin: .75rem 0;
+  padding: .75rem;
+  border: 1px solid #8795c4;
+  border-radius: .6rem;
+}
+.fs-student .ac-workspace label {
+  display: grid;
+  gap: .35rem;
+  margin: .75rem 0;
+  font-weight: 600;
+}
+.fs-student .ac-workspace textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 5rem;
+  font: inherit;
+  resize: vertical;
+}
+.fs-student .ac-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: .75rem;
+}
+.fs-student .ac-card,
+.fs-student .ac-helper-preview {
+  min-width: 0;
+  padding: .8rem;
+  border: 1px solid #8795c4;
+  border-radius: .7rem;
+  background: #fff;
+}
+.fs-student .ac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.fs-student .ac-workspace button {
+  min-height: 44px;
+  min-width: 44px;
+  margin: .2rem;
+  padding: .55rem .8rem;
+  border: 1px solid #5264a6;
+  border-radius: .5rem;
+  color: #17254d;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.fs-student .ac-workspace button[aria-pressed="true"] {
+  color: #fff;
+  background: #304c9c;
+  font-weight: 700;
+}
+.fs-student .ac-workspace button:disabled {
+  color: #68718b;
+  background: #e5e8f0;
+  cursor: not-allowed;
+}
+.fs-student .ac-workspace :focus-visible {
+  outline: 3px solid #9b4700;
+  outline-offset: 3px;
+}
+.fs-student .ac-route-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 20rem);
+  gap: .25rem;
+}
+.fs-student .ac-route-grid span {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 1px solid #5264a6;
+  border-radius: .4rem;
+  background: #fff;
+  font-size: 1.4rem;
+}
+.fs-student .ac-route-grid .ac-visited { background: #c8defa; }
+/* Grid cells remain light in both themes. */
+.fs-student .ac-route-grid span,
+body.dark-mode .fs-student .ac-route-grid span { color: #17254d !important; }
+
+.fs-student .ac-helper-flow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .75rem;
+  margin-top: .75rem;
+}
+.fs-student .ac-helper-flow article {
+  min-width: 0;
+  padding: .8rem;
+  border: 1px solid #8795c4;
+  border-radius: .65rem;
+  background: #f5f7ff;
+}
+.fs-student .ac-helper-flow p,
+.fs-student .ac-helper-flow ul { white-space: pre-wrap; overflow-wrap: anywhere; }
+body.dark-mode .fs-student .ac-helper-flow article {
+  background: #172441;
+  border-color: #aab9f0;
+}
+body.dark-mode .fs-student .ac-workspace {
+  color: #f4f7ff;
+  background: #172441;
+  border-color: #aab9f0;
+}
+body.dark-mode .fs-student .ac-card,
+body.dark-mode .fs-student .ac-helper-preview,
+body.dark-mode .fs-student .ac-workspace button {
+  color: #f4f7ff;
+  background: #243659;
+  border-color: #aab9f0;
+}
+body.dark-mode .fs-student .ac-workspace button[aria-pressed="true"] {
+  color: #122044;
+  background: #afc6ff;
+}
+body.dark-mode .fs-student .ac-workspace button:disabled {
+  color: #b3bdd5;
+  background: #394762;
+}
+body.dark-mode .fs-student .ac-workspace :focus-visible { outline-color: #ffd36b; }
