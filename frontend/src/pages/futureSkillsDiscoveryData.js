@@ -28,6 +28,9 @@ export function newDiscovery(id) {
     hypothesis: "",
     nextCheck: "",
   };
+  if (id === "P02") return { quest: id, slots: [0, 0, 2], explanation: "" };
+  if (id === "P03") return { quest: id, weights: [1, 1, 1], recommendation: "", uncertainty: "" };
+  if (id === "P04") return { quest: id, title: "Fictional study habits", unit: "Students", counts: [4, 7, 3, 2], finding1: "", finding2: "", limitation: "" };
   return null;
 }
 
@@ -35,7 +38,15 @@ export function parseDiscovery(artifact, id) {
   if (typeof artifact !== "string" || !artifact.startsWith(DISCOVERY_PREFIX)) return null;
   try {
     const value = JSON.parse(artifact.slice(DISCOVERY_PREFIX.length));
-    if (value?.quest !== id || id !== "P01" || !Array.isArray(value.readings) || value.readings.length !== 5 ||
+    if (value?.quest !== id) return null;
+    const text = (v, max = 2000) => typeof v === "string" && v.length <= max;
+    const integers = (v, length, max) => Array.isArray(v) && v.length === length &&
+      v.every((n) => Number.isInteger(n) && n >= 0 && n <= max);
+    if (id === "P02") return integers(value.slots, 3, 3) && text(value.explanation) ? value : null;
+    if (id === "P03") return integers(value.weights, 3, 5) && text(value.recommendation) && text(value.uncertainty) ? value : null;
+    if (id === "P04") return integers(value.counts, 4, 100) && text(value.title, 120) && text(value.unit, 80) &&
+      text(value.finding1) && text(value.finding2) && text(value.limitation) ? value : null;
+    if (id !== "P01" || !Array.isArray(value.readings) || value.readings.length !== 5 ||
       value.readings.some((r) => !r || typeof r.id !== "string" || typeof r.day !== "string" ||
         !Number.isFinite(r.amount) || r.amount < 0 || r.amount > 10000) ||
       new Set(value.readings.map((r) => r.id)).size !== value.readings.length ||
